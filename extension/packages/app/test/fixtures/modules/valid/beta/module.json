@@ -1,0 +1,12 @@
+{
+  "id": "beta",
+  "apiVersion": 0,
+  "nameKey": "name",
+  "hosts": [
+    "https://*.example.com/*",
+    "https://beta.example.org/*"
+  ],
+  "contentScripts": [],
+  "backends": [],
+  "settings": []
+}

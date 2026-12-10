@@ -1,0 +1,54 @@
+{
+  "protocolVersion": 0,
+  "id": "8",
+  "type": "job.list",
+  "ok": true,
+  "result": {
+    "jobs": [
+      {
+        "id": "j_01JF3QA001",
+        "backend": "yt-dlp",
+        "url": "https://www.youtube.com/watch?v=aqz-KE-bpKQ",
+        "format": "137+140",
+        "options": {
+          "subtitles": [
+            "en"
+          ],
+          "embedSubtitles": true
+        },
+        "meta": {
+          "moduleId": "youtube",
+          "tabId": 42
+        },
+        "state": "error",
+        "createdAt": "2026-12-10T06:00:00Z",
+        "updatedAt": "2026-12-10T06:02:00Z",
+        "error": {
+          "code": "backend_failed",
+          "message": "ERROR: [youtube] aqz-KE-bpKQ: Video unavailable"
+        }
+      },
+      {
+        "id": "j_01JF3Q8Z5K",
+        "backend": "yt-dlp",
+        "url": "https://www.youtube.com/watch?v=aqz-KE-bpKQ",
+        "format": "137+140",
+        "options": {
+          "subtitles": [
+            "en"
+          ],
+          "embedSubtitles": true
+        },
+        "meta": {
+          "moduleId": "youtube",
+          "tabId": 42
+        },
+        "state": "done",
+        "createdAt": "2026-12-10T06:00:00Z",
+        "updatedAt": "2026-12-10T06:01:10Z",
+        "title": "Example video",
+        "outputFile": "C:\\Users\\me\\Downloads\\ModVidDL\\Example video [aqz-KE-bpKQ].mp4"
+      }
+    ]
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "title": "ModVidDL",
+  "usage": "Usage: modviddl-host.exe [--uninstall | --job <id>]",
+  "installed": "Installed. Return to the browser and click Test connection.",
+  "updated": "Updated to v{version}",
+  "status": "ModVidDL Host v{version} is installed. Yes = Reinstall, No = Uninstall, Cancel = Close",
+  "confirm_uninstall": "Uninstall ModVidDL Host and remove its settings and data?",
+  "install_failed": "ModVidDL Host could not be installed. See host.log for details.",
+  "uninstall_failed": "ModVidDL Host could not be uninstalled. See host.log for details."
+}

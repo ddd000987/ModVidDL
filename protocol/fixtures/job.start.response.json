@@ -1,0 +1,27 @@
+{
+  "protocolVersion": 0,
+  "id": "7",
+  "type": "job.start",
+  "ok": true,
+  "result": {
+    "job": {
+      "id": "j_01JF3Q8Z5K",
+      "backend": "yt-dlp",
+      "url": "https://www.youtube.com/watch?v=aqz-KE-bpKQ",
+      "format": "137+140",
+      "options": {
+        "subtitles": [
+          "en"
+        ],
+        "embedSubtitles": true
+      },
+      "meta": {
+        "moduleId": "youtube",
+        "tabId": 42
+      },
+      "state": "queued",
+      "createdAt": "2026-12-10T06:00:00Z",
+      "updatedAt": "2026-12-10T06:00:00Z"
+    }
+  }
+}

@@ -1,0 +1,8 @@
+node_modules/
+dist/
+*.tsbuildinfo
+host/build/
+*.exe
+*.log
+.DS_Store
+host/.gocache/

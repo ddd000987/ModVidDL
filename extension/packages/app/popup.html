@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title data-i18n="popup.title"></title>
+    <script type="module" src="/src/popup/index.ts"></script>
+  </head>
+  <body class="popup">
+    <main>
+      <p id="jobs-empty" data-i18n="popup.empty" hidden></p>
+      <p id="jobs-status" role="status"></p>
+      <ul id="jobs" class="entries"></ul>
+      <button id="jobs-clear" type="button" data-i18n="popup.clear" hidden></button>
+      <a href="options.html" target="_blank" rel="noopener" data-i18n="popup.settings"></a>
+    </main>
+  </body>
+</html>

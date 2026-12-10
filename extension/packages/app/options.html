@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title data-i18n="options.title"></title>
+    <script type="module" src="/src/options/index.ts"></script>
+  </head>
+  <body>
+    <main class="settings">
+      <h1 data-i18n="options.title"></h1>
+      <section class="card" aria-labelledby="host-title">
+        <h2 id="host-title" data-i18n="host.title"></h2>
+        <p id="host-status" class="status" role="status"></p>
+        <button type="button" id="host-test" data-i18n="host.test" disabled></button>
+      </section>
+      <section class="card" aria-labelledby="modules-title">
+        <h2 id="modules-title" data-i18n="modules.title"></h2>
+        <div id="modules"></div>
+        <p id="modules-status" class="feedback" role="status"></p>
+      </section>
+      <section class="card" aria-labelledby="components-title">
+        <h2 id="components-title" data-i18n="components.title"></h2>
+        <ul id="components" class="entries"></ul>
+        <div class="field">
+          <button type="button" id="components-update" data-i18n="components.update" disabled></button>
+          <button type="button" id="components-prune" data-i18n="components.prune" disabled></button>
+        </div>
+        <p id="components-status" class="feedback" role="status"></p>
+      </section>
+      <section class="card" aria-labelledby="general-title">
+        <h2 id="general-title" data-i18n="general.title"></h2>
+        <form id="download-form" class="field">
+          <label for="download-dir" data-i18n="general.downloadDir"></label>
+          <input id="download-dir" type="text" disabled>
+          <button id="download-save" type="submit" data-i18n="general.save" disabled></button>
+        </form>
+        <div class="field">
+          <label for="max-concurrent" data-i18n="general.maxConcurrent"></label>
+          <select id="max-concurrent" disabled></select>
+        </div>
+        <div class="field">
+          <label for="language" data-i18n="language.label"></label>
+          <select id="language"></select>
+        </div>
+        <div class="field">
+          <label><input id="notifications" type="checkbox" disabled> <span data-i18n="general.notifications"></span></label>
+        </div>
+        <p id="general-status" class="feedback" role="status"></p>
+        <p id="language-status" role="status" hidden></p>
+      </section>
+    </main>
+  </body>
+</html>

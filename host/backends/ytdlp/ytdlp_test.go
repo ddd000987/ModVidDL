@@ -1,0 +1,156 @@
+package ytdlp
+
+import (
+	"bytes"
+	"encoding/json"
+	"errors"
+	"os"
+	"path/filepath"
+	"reflect"
+	"strings"
+	"testing"
+
+	"modviddl/host/internal/backendapi"
+	"modviddl/host/internal/nm"
+	"modviddl/host/internal/protocol"
+)
+
+func TestArgs(t *testing.T) {
+	env := backendapi.Env{
+		ComponentDir: func(id string) string { return filepath.Join(`D:\Program Files\ModVidDL\bin`, id) },
+		DownloadDir:  `D:\My Videos`,
+	}
+	job := protocol.Job{URL: "https://example.com/watch?v=one&two=3", Format: "bv*[height<=1080]+ba/b",
+		Options: protocol.JobOptions{AudioOnly: "m4a", Subtitles: []string{"en", "zh-TW"}, EmbedSubtitles: true}}
+	base := []string{"--ignore-config", "--no-playlist", "--encoding", "utf-8",
+		"--compat-options", "no-certifi",
+		"--ffmpeg-location", env.ComponentDir("ffmpeg"), "--js-runtimes", "deno:" + filepath.Join(env.ComponentDir("deno"), "deno.exe")}
+	if got, want := probeArgs(env, job.URL), append(base, "-J", "--", job.URL); !reflect.DeepEqual(got, want) {
+		t.Fatalf("probe args: %q", got)
+	}
+	want := append(base, "-f", job.Format, "--newline", "--no-quiet", "--no-simulate", "--no-mtime", "--windows-filenames", "-P", env.DownloadDir, "-o", "%(title).150B [%(id)s].%(ext)s",
+		"--progress-template", "download:MVDL_P %(progress.status)s|%(progress.downloaded_bytes)s|%(progress.total_bytes)s|%(progress.total_bytes_estimate)s|%(progress.speed)s|%(progress.eta)s",
+		"--print", "before_dl:MVDL_T %(title)s", "--print", "after_move:MVDL_F %(filepath)s",
+		"-x", "--audio-format", "m4a", "--embed-subs", "--write-auto-subs", "--sub-langs", "en,zh-TW", "--", job.URL)
+	if got := downloadArgs(env, job); !reflect.DeepEqual(got, want) {
+		t.Fatalf("download args: %q", got)
+	}
+}
+
+func TestRecordedProbe(t *testing.T) {
+	data, err := os.ReadFile("testdata/probe.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := parseProbe(data)
+	if err != nil {
+		t.Fatal(err)
+	}
+	fixture, err := os.ReadFile("../../../protocol/fixtures/probe.response.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var want struct {
+		Result protocol.ProbeResult `json:"result"`
+	}
+	if err := json.Unmarshal(fixture, &want); err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(got, want.Result) {
+		t.Fatalf("mapped result: %+v", got)
+	}
+}
+
+func TestProbeTrim(t *testing.T) {
+	formats := make([]toolFormat, 230)
+	for i := range formats {
+		formats[i] = toolFormat{ID: strings.Repeat("a", 10000), Ext: "mp4", VCodec: "avc1"}
+	}
+	sample, err := json.Marshal(map[string]any{"title": "video", "formats": formats})
+	if err != nil {
+		t.Fatal(err)
+	}
+	result, err := parseProbe(sample)
+	if err != nil || len(result.Formats) != 200 {
+		t.Fatalf("formats: %d, %v", len(result.Formats), err)
+	}
+	result.Trim(nm.WriteLimit)
+	encoded, err := json.Marshal(result)
+	if err != nil || len(encoded) >= nm.WriteLimit || len(result.Formats) == 0 {
+		t.Fatalf("trim result: %d bytes, %v", len(encoded), err)
+	}
+}
+
+func TestRecordedDownload(t *testing.T) {
+	data, err := os.ReadFile("testdata/download.stdout")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var title, output string
+	var phases []string
+	var percents []float64
+	stream := lineWriter{line: func(line string) {
+		update, file := parseLine(line)
+		if update.Title != "" {
+			title = update.Title
+		}
+		if file != "" {
+			output = file
+		}
+		if update.Progress != nil {
+			phases = append(phases, update.Progress.Phase)
+			if update.Progress.Percent != nil {
+				percents = append(percents, *update.Progress.Percent)
+			}
+		}
+	}}
+	if _, err := stream.Write(data[:33]); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := stream.Write(bytes.TrimSuffix(data[33:], []byte("\n"))); err != nil {
+		t.Fatal(err)
+	}
+	stream.flush()
+	if title != "Example video" || output != `C:\Videos\Example video [aqz-KE-bpKQ].mp4` ||
+		!reflect.DeepEqual(phases, []string{"download", "download", "download", "postprocess", "postprocess"}) ||
+		!reflect.DeepEqual(percents, []float64{25, 50, 100}) {
+		t.Fatalf("download result: %q %q %v %v", title, output, phases, percents)
+	}
+}
+
+func TestParseLine(t *testing.T) {
+	for _, tc := range []struct{ line, phase string }{
+		{"[FixupM3u8] Fixing MPEG-TS", "postprocess"},
+		{"[ExtractAudio] Destination: file.m4a", "postprocess"},
+		{"MVDL_P downloading|NA|NA|NA|NA|NA", "download"},
+		{"MVDL_P downloading|0|10|NA|0|0", "download"},
+		{"MVDL_P downloading|4|3|NA|Inf|NaN", "download"},
+		{"MVDL_P downloading|invalid", ""},
+		{"unrelated output", ""},
+	} {
+		update, _ := parseLine(tc.line)
+		if tc.phase == "" && update.Progress == nil {
+			continue
+		}
+		if update.Progress == nil || update.Progress.Phase != tc.phase {
+			t.Errorf("%q: %+v", tc.line, update)
+		}
+	}
+	p := parseProgress("downloading|0|10|NA|0|0")
+	if p.Percent == nil || *p.Percent != 0 || p.SpeedBps == nil || *p.SpeedBps != 0 || p.ETASec == nil || *p.ETASec != 0 {
+		t.Errorf("zero progress: %+v", p)
+	}
+	p = parseProgress("downloading|4|3|NA|Inf|NaN")
+	if p.Percent == nil || *p.Percent != 100 || p.SpeedBps != nil || p.ETASec != nil {
+		t.Errorf("invalid numeric progress: %+v", p)
+	}
+}
+
+func TestLastToolError(t *testing.T) {
+	var stderr toolErrors
+	_, _ = stderr.Write([]byte("ERROR: first\nwarning\r\nER"))
+	_, _ = stderr.Write([]byte("ROR: last"))
+	if err := stderr.failure(errors.New("exit")); err.Error() != "ERROR: last" {
+		t.Fatal(err)
+	}
+}

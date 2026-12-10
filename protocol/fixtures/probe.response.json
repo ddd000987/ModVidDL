@@ -1,0 +1,55 @@
+{
+  "protocolVersion": 0,
+  "id": "6",
+  "type": "probe",
+  "ok": true,
+  "result": {
+    "title": "Example video",
+    "durationSec": 634,
+    "thumbnail": "https://i.ytimg.com/vi/aqz-KE-bpKQ/maxresdefault.jpg",
+    "formats": [
+      {
+        "id": "140",
+        "ext": "m4a",
+        "kind": "audio",
+        "acodec": "mp4a.40.2",
+        "abrKbps": 129.5,
+        "sizeBytes": 10267000,
+        "sizeApprox": false
+      },
+      {
+        "id": "137",
+        "ext": "mp4",
+        "kind": "video",
+        "height": 1080,
+        "fps": 30,
+        "vcodec": "avc1.640028",
+        "tbrKbps": 4400,
+        "sizeBytes": 348000000,
+        "sizeApprox": true
+      },
+      {
+        "id": "18",
+        "ext": "mp4",
+        "kind": "av",
+        "height": 360,
+        "fps": 30,
+        "vcodec": "avc1.42001E",
+        "acodec": "mp4a.40.2",
+        "tbrKbps": 600
+      }
+    ],
+    "subtitles": [
+      {
+        "lang": "en",
+        "name": "English",
+        "auto": false
+      },
+      {
+        "lang": "zh-TW",
+        "name": "Chinese (Taiwan)",
+        "auto": true
+      }
+    ]
+  }
+}

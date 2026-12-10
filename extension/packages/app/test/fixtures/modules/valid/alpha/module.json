@@ -1,0 +1,59 @@
+{
+  "id": "alpha",
+  "apiVersion": 0,
+  "nameKey": "name",
+  "hosts": [
+    "https://*.example.com/*"
+  ],
+  "contentScripts": [
+    {
+      "matches": [
+        "https://*.example.com/*"
+      ],
+      "js": [
+        "src/content.ts",
+        "src/player.ts"
+      ],
+      "runAt": "document_end"
+    },
+    {
+      "matches": [
+        "https://*.example.com/*"
+      ],
+      "js": [
+        "src/early.ts"
+      ],
+      "runAt": "document_start"
+    }
+  ],
+  "backends": [
+    "fake",
+    "other"
+  ],
+  "settings": [
+    {
+      "key": "captions",
+      "type": "boolean",
+      "default": false,
+      "labelKey": "captions"
+    },
+    {
+      "key": "quality",
+      "type": "select",
+      "default": "best",
+      "labelKey": "quality",
+      "options": [
+        {
+          "value": "best",
+          "labelKey": "best"
+        }
+      ]
+    },
+    {
+      "key": "suffix",
+      "type": "string",
+      "default": "",
+      "labelKey": "suffix"
+    }
+  ]
+}

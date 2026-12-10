@@ -1,0 +1,26 @@
+{
+  "protocolVersion": 0,
+  "id": "5",
+  "type": "components.prune",
+  "ok": true,
+  "result": {
+    "removed": [
+      "yt-dlp",
+      "ffmpeg"
+    ],
+    "components": [
+      {
+        "id": "yt-dlp",
+        "installed": false
+      },
+      {
+        "id": "ffmpeg",
+        "installed": false
+      },
+      {
+        "id": "deno",
+        "installed": false
+      }
+    ]
+  }
+}

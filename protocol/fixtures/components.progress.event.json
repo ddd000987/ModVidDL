@@ -1,0 +1,10 @@
+{
+  "protocolVersion": 0,
+  "event": "components.progress",
+  "data": {
+    "id": "deno",
+    "phase": "download",
+    "receivedBytes": 1048576,
+    "totalBytes": 44360302
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "protocolVersion": 0,
+  "id": "7",
+  "type": "job.start",
+  "params": {
+    "backend": "yt-dlp",
+    "url": "https://www.youtube.com/watch?v=aqz-KE-bpKQ",
+    "format": "137+140",
+    "options": {
+      "subtitles": [
+        "en"
+      ],
+      "embedSubtitles": true
+    },
+    "meta": {
+      "moduleId": "youtube",
+      "tabId": 42
+    }
+  }
+}

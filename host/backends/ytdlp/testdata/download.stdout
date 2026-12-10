@@ -1,0 +1,10 @@
+[youtube] Extracting URL: https://www.youtube.com/watch?v=aqz-KE-bpKQ
+[info] aqz-KE-bpKQ: Downloading 1 format(s): 137+140
+MVDL_T Example video
+[download] Destination: C:\Videos\Example video [aqz-KE-bpKQ].f137.mp4
+MVDL_P downloading|1000|4000|NA|2000.5|2
+MVDL_P downloading|3000|NA|6000|NA|NA
+MVDL_P finished|4000|4000|NA|NA|NA
+[Merger] Merging formats into "C:\Videos\Example video [aqz-KE-bpKQ].mp4"
+[EmbedSubtitle] Embedding subtitles in "C:\Videos\Example video [aqz-KE-bpKQ].mp4"
+MVDL_F C:\Videos\Example video [aqz-KE-bpKQ].mp4

@@ -1,0 +1,33 @@
+{
+  "protocolVersion": 0,
+  "id": "4",
+  "type": "components.update",
+  "ok": true,
+  "result": {
+    "updated": [
+      {
+        "id": "yt-dlp",
+        "from": "2026.11.20",
+        "to": "2026.12.06"
+      }
+    ],
+    "components": [
+      {
+        "id": "yt-dlp",
+        "installed": true,
+        "version": "2026.12.06",
+        "sizeBytes": 23634477
+      },
+      {
+        "id": "ffmpeg",
+        "installed": true,
+        "version": "2026-12-10",
+        "sizeBytes": 231000000
+      },
+      {
+        "id": "deno",
+        "installed": false
+      }
+    ]
+  }
+}

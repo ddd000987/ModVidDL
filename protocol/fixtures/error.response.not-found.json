@@ -1,0 +1,10 @@
+{
+  "protocolVersion": 0,
+  "id": "11",
+  "type": "job.cancel",
+  "ok": false,
+  "error": {
+    "code": "not_found",
+    "message": "unknown job: j_nope"
+  }
+}

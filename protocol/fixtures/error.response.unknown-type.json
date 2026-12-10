@@ -1,0 +1,10 @@
+{
+  "protocolVersion": 0,
+  "id": "7",
+  "type": "does.not.exist",
+  "ok": false,
+  "error": {
+    "code": "unknown_type",
+    "message": "unknown request type: does.not.exist"
+  }
+}

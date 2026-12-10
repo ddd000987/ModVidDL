@@ -1,0 +1,34 @@
+{
+  "protocolVersion": 0,
+  "event": "job.updated",
+  "data": {
+    "job": {
+      "id": "j_01JF3Q8Z5K",
+      "backend": "yt-dlp",
+      "url": "https://www.youtube.com/watch?v=aqz-KE-bpKQ",
+      "format": "137+140",
+      "options": {
+        "subtitles": [
+          "en"
+        ],
+        "embedSubtitles": true
+      },
+      "meta": {
+        "moduleId": "youtube",
+        "tabId": 42
+      },
+      "state": "running",
+      "createdAt": "2026-12-10T06:00:00Z",
+      "updatedAt": "2026-12-10T06:00:05Z",
+      "title": "Example video",
+      "progress": {
+        "phase": "download",
+        "percent": 42.5,
+        "downloadedBytes": 152000000,
+        "totalBytes": 358000000,
+        "speedBps": 8300000,
+        "etaSec": 25
+      }
+    }
+  }
+}

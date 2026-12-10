@@ -1,0 +1,23 @@
+{
+  "manifest_version": 3,
+  "name": "__MSG_appName__",
+  "description": "__MSG_appDesc__",
+  "default_locale": "en",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAuLbNdKVuGKXjWo4VHPT5GO19Kmbs21cgOKHXCkrSlPQIfjnIJhCRbAPV8d/DO1d8JnDyVOkJtrNZd7+datVEbIFzZ8DghxxrrMAFxegNeU87Zn1Z/UrCAOA90BuJaxIOBEMoC1QyVxODaSxSnE8ln5bUtUmKq0OHQO28MTkgt9I5/U/UpYObe57rKtZhtHGKxEsRk1hyFBzWMButHYr1hDbO9gJS13LBaSRpNI+k0kr33zWWL2CJTDjY0BY8rbk7R29YV3n97ZdiILpFRU9Im1G+uMhZgdYEqIbDH5wgqRcu8Cd4iEF5DIkoU887jUUCh9lLJZR+UUCF69nJN1MGtQIDAQAB",
+  "permissions": [
+    "storage",
+    "scripting",
+    "nativeMessaging",
+    "notifications"
+  ],
+  "optional_host_permissions": [],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "options_page": "options.html",
+  "action": {
+    "default_popup": "popup.html"
+  },
+  "minimum_chrome_version": "116"
+}

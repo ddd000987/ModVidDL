@@ -1,0 +1,9 @@
+{
+  "protocolVersion": 0,
+  "id": "6",
+  "type": "probe",
+  "params": {
+    "backend": "yt-dlp",
+    "url": "https://www.youtube.com/watch?v=aqz-KE-bpKQ"
+  }
+}

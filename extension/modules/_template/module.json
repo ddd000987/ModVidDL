@@ -1,0 +1,9 @@
+{
+  "id": "template",
+  "apiVersion": 0,
+  "nameKey": "name",
+  "hosts": [],
+  "contentScripts": [],
+  "backends": [],
+  "settings": []
+}

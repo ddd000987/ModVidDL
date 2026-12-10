@@ -1,0 +1,10 @@
+{
+  "title": "ModVidDL",
+  "usage": "用法：modviddl-host.exe [--uninstall | --job <id>]",
+  "installed": "安裝完成。請返回瀏覽器，然後按一下「測試連線」。",
+  "updated": "已更新至 v{version}",
+  "status": "已安裝 ModVidDL Host v{version}。選擇「是」重新安裝、「否」解除安裝，或「取消」關閉。",
+  "confirm_uninstall": "要解除安裝 ModVidDL Host 並移除其設定和資料嗎？",
+  "install_failed": "無法安裝 ModVidDL Host。詳細資訊請參閱 host.log。",
+  "uninstall_failed": "無法解除安裝 ModVidDL Host。詳細資訊請參閱 host.log。"
+}

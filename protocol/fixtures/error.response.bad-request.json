@@ -1,0 +1,10 @@
+{
+  "protocolVersion": 0,
+  "id": "",
+  "type": "",
+  "ok": false,
+  "error": {
+    "code": "bad_request",
+    "message": "invalid JSON"
+  }
+}

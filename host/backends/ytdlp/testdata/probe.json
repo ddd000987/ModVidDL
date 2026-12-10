@@ -1,0 +1,19 @@
+{
+  "id": "aqz-KE-bpKQ",
+  "extractor": "youtube",
+  "title": "Example video",
+  "duration": 634,
+  "thumbnail": "https://i.ytimg.com/vi/aqz-KE-bpKQ/maxresdefault.jpg",
+  "formats": [
+    {"format_id": "sb0", "ext": "mhtml", "acodec": "none", "vcodec": "none"},
+    {"format_id": "140", "ext": "m4a", "acodec": "mp4a.40.2", "vcodec": "none", "abr": 129.5, "filesize": 10267000, "filesize_approx": 10300000},
+    {"format_id": "137", "ext": "mp4", "acodec": "none", "vcodec": "avc1.640028", "height": 1080, "fps": 30, "tbr": 4400, "filesize": null, "filesize_approx": 348000000},
+    {"format_id": "18", "ext": "mp4", "acodec": "mp4a.40.2", "vcodec": "avc1.42001E", "height": 360, "fps": 30, "tbr": 600}
+  ],
+  "subtitles": {
+    "en": [{"ext": "vtt", "name": "English", "url": "https://www.youtube.com/api/timedtext?lang=en"}]
+  },
+  "automatic_captions": {
+    "zh-TW": [{"ext": "vtt", "name": "Chinese (Taiwan)", "url": "https://www.youtube.com/api/timedtext?tlang=zh-TW"}]
+  }
+}

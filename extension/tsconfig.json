@@ -1,0 +1,17 @@
+{
+  "files": [],
+  "references": [
+    {
+      "path": "./packages/sdk"
+    },
+    {
+      "path": "./packages/core"
+    },
+    {
+      "path": "./packages/app"
+    },
+    {
+      "path": "./modules/_template"
+    }
+  ]
+}

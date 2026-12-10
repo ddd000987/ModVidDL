@@ -1,0 +1,10 @@
+{
+  "protocolVersion": 0,
+  "id": "3",
+  "type": "components.ensure",
+  "params": {
+    "backends": [
+      "yt-dlp"
+    ]
+  }
+}

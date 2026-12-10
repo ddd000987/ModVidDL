@@ -1,0 +1,8 @@
+{
+  "protocolVersion": 0,
+  "id": "9",
+  "type": "job.cancel",
+  "params": {
+    "id": "j_01JF3Q8Z5K"
+  }
+}
