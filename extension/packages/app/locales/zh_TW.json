@@ -12,6 +12,7 @@
   "host.error": "無法連線至主機程式。",
   "modules.title": "模組",
   "modules.empty": "目前沒有模組",
+  "modules.options": "選項",
   "general.title": "一般",
   "language.label": "語言",
   "language.system": "系統語言",

@@ -3,6 +3,7 @@ import type { ComponentProgress, ComponentStatus, Config, ExtensionEvent, Extens
 import { registry } from '../generated/registry';
 import { loadI18n } from '../i18n';
 import { bytes, element, errorText, request } from '../ui';
+import { disclosure } from './disclosure';
 import '../style.css';
 
 const i18n = await loadI18n();
@@ -29,6 +30,7 @@ let config: Config | undefined;
 let savingConfig = false;
 let moduleStates: ExtensionMethods['modules.list'][1] = {};
 const changingModules = new Set<string>();
+const expandedModules = new Set<string>();
 let components: ComponentStatus[] = [];
 const progress = new Map<string, ComponentProgress>();
 let changingComponents = false;
@@ -149,16 +151,26 @@ function renderModules() {
       renderComponents();
       void changeModule(id, enabling, grant);
     });
+    toggle.id = `module-${id}`;
+    const header = element('div');
+    header.className = 'module-header';
     const label = element('label');
-    label.className = 'module-header';
-    label.append(element('strong', i18n.t(`${id}.${module.nameKey}`)), toggle);
-    row.append(label);
+    label.htmlFor = toggle.id;
+    label.append(element('strong', i18n.t(`${id}.${module.nameKey}`)));
+    header.append(label);
+    row.append(header);
     if (module.settings.length) {
       const settings = element('div');
       settings.className = 'module-settings';
+      settings.id = `module-${id}-settings`;
       settings.append(...module.settings.map(setting => renderModuleSetting(id, setting)));
+      header.append(disclosure(i18n.t('modules.options'), settings, expandedModules.has(id), open => {
+        if (open) expandedModules.add(id);
+        else expandedModules.delete(id);
+      }));
       row.append(settings);
     }
+    header.append(toggle);
     return row;
   }));
 }

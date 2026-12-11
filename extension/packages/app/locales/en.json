@@ -12,6 +12,7 @@
   "host.error": "Could not connect to the host.",
   "modules.title": "Modules",
   "modules.empty": "No modules yet",
+  "modules.options": "Options",
   "general.title": "General",
   "language.label": "Language",
   "language.system": "System",
