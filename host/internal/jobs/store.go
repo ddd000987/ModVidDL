@@ -163,6 +163,15 @@ func (s Store) Start(ctx context.Context, p protocol.StartParams) (protocol.JobR
 	var options protocol.JobOptions
 	if p.Options != nil {
 		options = *p.Options
+		if options.FileName != nil {
+			name := *options.FileName
+			if name == "" || utf8.RuneCountInString(name) > 300 || strings.ContainsRune(name, 0) {
+				return result, protocol.Fail("bad_request", "fileName must contain 1 to 300 characters and no NUL")
+			}
+		}
+		if options.PlaylistItem != nil && (*options.PlaylistItem < 1 || *options.PlaylistItem > 1000) {
+			return result, protocol.Fail("bad_request", "playlistItem must be from 1 to 1000")
+		}
 		if options.AudioOnly != "" && options.AudioOnly != "m4a" && options.AudioOnly != "mp3" {
 			return result, protocol.Fail("bad_request", "audioOnly must be m4a or mp3")
 		}

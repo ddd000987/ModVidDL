@@ -34,7 +34,9 @@ export interface Format {
 }
 export interface Subtitle { lang: string; name: string; auto: boolean }
 export interface ProbeResult { title: string; durationSec?: number; thumbnail?: string; formats: Format[]; subtitles: Subtitle[] }
-export interface JobOptions { audioOnly?: 'm4a' | 'mp3'; subtitles?: string[]; embedSubtitles?: boolean }
+export interface JobOptions {
+  audioOnly?: 'm4a' | 'mp3'; subtitles?: string[]; embedSubtitles?: boolean; fileName?: string; playlistItem?: number
+}
 export interface Progress {
   phase: 'download' | 'postprocess';
   percent?: number;
@@ -165,6 +167,7 @@ export const isProbeResult = shape<ProbeResult>({
 });
 export const isJobOptions = shape<JobOptions>({
   audioOnly: optional(oneOf('m4a', 'mp3')), subtitles: optional(strings), embedSubtitles: optional(boolean),
+  fileName: optional(string), playlistItem: optional(integer),
 });
 export const isProgress = shape<Progress>({
   phase: oneOf('download', 'postprocess'), percent: optional(percent), downloadedBytes: optional(integer),

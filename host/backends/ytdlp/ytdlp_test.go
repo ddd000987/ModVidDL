@@ -35,6 +35,45 @@ func TestArgs(t *testing.T) {
 	if got := downloadArgs(env, job); !reflect.DeepEqual(got, want) {
 		t.Fatalf("download args: %q", got)
 	}
+	for _, tc := range []struct{ name, template string }{
+		{"  alice: 100% %(id)s.  ", "alice_ 100%% %%(id)s.%(ext)s"},
+		{" . .\x07 ", "%(title).150B [%(id)s].%(ext)s"},
+	} {
+		job.Options.FileName = &tc.name
+		want[len(base)+10] = tc.template
+		if got := downloadArgs(env, job); !reflect.DeepEqual(got, want) {
+			t.Errorf("download args for %q: %q", tc.name, got)
+		}
+	}
+	item := 3
+	job.Options.PlaylistItem = &item
+	got := downloadArgs(env, job)
+	if tail := got[len(got)-5:]; !reflect.DeepEqual(tail, []string{"--yes-playlist", "--playlist-items", "3", "--", job.URL}) {
+		t.Errorf("download args with playlistItem end with %q", tail)
+	}
+}
+
+func TestSanitizeFileName(t *testing.T) {
+	for _, tc := range []struct{ name, want string }{
+		{`<>:"/\|?*`, "_________"},
+		{"  a\t\x00\x7fb\u00a0 100% ...  ", "ab 100%"},
+		{"Con", "_Con"},
+		{"pRn.txt", "_pRn.txt"},
+		{"Aux.", "_Aux"},
+		{"nul.mp4", "_nul.mp4"},
+		{"CoM1.txt", "_CoM1.txt"},
+		{"lpt9", "_lpt9"},
+		{"COM10", "COM10"},
+		{strings.Repeat("a", 149) + "\u732b", strings.Repeat("a", 149)},
+		{strings.Repeat("\u732b", 51), strings.Repeat("\u732b", 50)},
+		{"NUL." + strings.Repeat("a", 146), "_NUL." + strings.Repeat("a", 145)},
+		{strings.Repeat("a", 149) + ".b", strings.Repeat("a", 149)},
+		{" . .\x07 ", ""},
+	} {
+		if got := sanitizeFileName(tc.name); got != tc.want {
+			t.Errorf("sanitizeFileName(%q) = %q, want %q", tc.name, got, tc.want)
+		}
+	}
 }
 
 func TestRecordedProbe(t *testing.T) {
@@ -90,7 +129,7 @@ func TestRecordedDownload(t *testing.T) {
 	var phases []string
 	var percents []float64
 	stream := lineWriter{line: func(line string) {
-		update, file := parseLine(line)
+		update, file := parseLine(line, nil)
 		if update.Title != "" {
 			title = update.Title
 		}
@@ -128,7 +167,7 @@ func TestParseLine(t *testing.T) {
 		{"MVDL_P downloading|invalid", ""},
 		{"unrelated output", ""},
 	} {
-		update, _ := parseLine(tc.line)
+		update, _ := parseLine(tc.line, nil)
 		if tc.phase == "" && update.Progress == nil {
 			continue
 		}
@@ -143,6 +182,14 @@ func TestParseLine(t *testing.T) {
 	p = parseProgress("downloading|4|3|NA|Inf|NaN")
 	if p.Percent == nil || *p.Percent != 100 || p.SpeedBps != nil || p.ETASec != nil {
 		t.Errorf("invalid numeric progress: %+v", p)
+	}
+}
+
+func TestReportedTitleUsesFileName(t *testing.T) {
+	name := "alice: Funny cat video [DgxuH6Xk6lS] at 100%"
+	update, _ := parseLine("MVDL_T fbcdn-hash", &name)
+	if update.Title != name {
+		t.Errorf("reported title = %q, want %q", update.Title, name)
 	}
 }
 

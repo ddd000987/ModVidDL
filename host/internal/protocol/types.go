@@ -100,6 +100,8 @@ type JobOptions struct {
 	AudioOnly      string   `json:"audioOnly,omitempty"`
 	Subtitles      []string `json:"subtitles,omitempty"`
 	EmbedSubtitles bool     `json:"embedSubtitles,omitempty"`
+	FileName       *string  `json:"fileName,omitempty"`
+	PlaylistItem   *int     `json:"playlistItem,omitempty"`
 }
 
 type StartParams struct {

@@ -10,7 +10,8 @@
       "subtitles": [
         "en"
       ],
-      "embedSubtitles": true
+      "embedSubtitles": true,
+      "fileName": "Example video [aqz-KE-bpKQ]"
     },
     "meta": {
       "moduleId": "youtube",

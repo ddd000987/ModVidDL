@@ -8,7 +8,10 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
+	"unicode"
+	"unicode/utf8"
 
 	"modviddl/host/internal/backendapi"
 	"modviddl/host/internal/nm"
@@ -35,8 +38,14 @@ func probeArgs(env backendapi.Env, url string) []string {
 }
 
 func downloadArgs(env backendapi.Env, job protocol.Job) []string {
+	outputTemplate := "%(title).150B [%(id)s].%(ext)s"
+	if job.Options.FileName != nil {
+		if name := sanitizeFileName(*job.Options.FileName); name != "" {
+			outputTemplate = strings.ReplaceAll(name, "%", "%%") + ".%(ext)s"
+		}
+	}
 	args := append(baseArgs(env), "-f", job.Format, "--newline", "--no-quiet", "--no-simulate", "--no-mtime", "--windows-filenames",
-		"-P", env.DownloadDir, "-o", "%(title).150B [%(id)s].%(ext)s",
+		"-P", env.DownloadDir, "-o", outputTemplate,
 		"--progress-template", "download:MVDL_P %(progress.status)s|%(progress.downloaded_bytes)s|%(progress.total_bytes)s|%(progress.total_bytes_estimate)s|%(progress.speed)s|%(progress.eta)s",
 		"--print", "before_dl:MVDL_T %(title)s", "--print", "after_move:MVDL_F %(filepath)s")
 	if job.Options.AudioOnly != "" {
@@ -52,7 +61,41 @@ func downloadArgs(env backendapi.Env, job protocol.Job) []string {
 		}
 		args = append(args, "--write-auto-subs", "--sub-langs", strings.Join(job.Options.Subtitles, ","))
 	}
+	if job.Options.PlaylistItem != nil {
+		// Overrides --no-playlist: the page is a playlist and the job wants one of its entries.
+		args = append(args, "--yes-playlist", "--playlist-items", strconv.Itoa(*job.Options.PlaylistItem))
+	}
 	return append(args, "--", job.URL)
+}
+
+func sanitizeFileName(name string) string {
+	name = strings.Map(func(r rune) rune {
+		switch {
+		case unicode.IsControl(r):
+			return -1
+		case strings.ContainsRune(`<>:"/\|?*`, r):
+			return '_'
+		default:
+			return r
+		}
+	}, name)
+	name = strings.TrimRight(strings.Join(strings.Fields(name), " "), " .")
+	stem, _, _ := strings.Cut(name, ".")
+	stem = strings.ToUpper(strings.TrimRight(stem, " "))
+	switch stem {
+	case "CON", "PRN", "AUX", "NUL",
+		"COM1", "COM2", "COM3", "COM4", "COM5", "COM6", "COM7", "COM8", "COM9",
+		"LPT1", "LPT2", "LPT3", "LPT4", "LPT5", "LPT6", "LPT7", "LPT8", "LPT9":
+		name = "_" + name
+	}
+	if len(name) > 150 {
+		end := 150
+		for !utf8.RuneStart(name[end]) {
+			end--
+		}
+		name = name[:end]
+	}
+	return strings.TrimRight(name, " .")
 }
 
 func executable(env backendapi.Env) string {
@@ -99,7 +142,7 @@ func (Backend) Probe(ctx context.Context, env backendapi.Env, url string) (proto
 func (Backend) Download(ctx context.Context, env backendapi.Env, job protocol.Job, report func(backendapi.Update)) (string, error) {
 	var output string
 	stdout := lineWriter{line: func(line string) {
-		update, file := parseLine(line)
+		update, file := parseLine(line, job.Options.FileName)
 		if file != "" {
 			output = file
 		}

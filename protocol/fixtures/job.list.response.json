@@ -37,7 +37,8 @@
           "subtitles": [
             "en"
           ],
-          "embedSubtitles": true
+          "embedSubtitles": true,
+          "fileName": "Example video [aqz-KE-bpKQ]"
         },
         "meta": {
           "moduleId": "youtube",
@@ -46,7 +47,7 @@
         "state": "done",
         "createdAt": "2026-12-10T06:00:00Z",
         "updatedAt": "2026-12-10T06:01:10Z",
-        "title": "Example video",
+        "title": "Example video [aqz-KE-bpKQ]",
         "outputFile": "C:\\Users\\me\\Downloads\\ModVidDL\\Example video [aqz-KE-bpKQ].mp4"
       }
     ]

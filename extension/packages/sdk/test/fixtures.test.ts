@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
-import { isHostEvent, isRequest, isResponse, PROTOCOL_VERSION } from '../src/index';
+import { isHostEvent, isJobOptions, isRequest, isResponse, PROTOCOL_VERSION } from '../src/index';
 
 const directory = new URL('../../../../protocol/fixtures/', import.meta.url);
 const fixtures = readdirSync(directory).filter(name => name.endsWith('.json')).sort();
@@ -22,6 +22,16 @@ test.each(fixtures)('%s matches the protocol', (name) => {
   expect(message).toMatchObject({ protocolVersion: PROTOCOL_VERSION });
   if (kind === 'event') expect(message).toMatchObject({ event: parts?.[1] });
   else if (parts?.[1] !== 'error') expect(message).toMatchObject({ type: parts?.[1] });
+});
+
+test('accepts an optional string fileName in job options', () => {
+  expect(isJobOptions({ fileName: 'alice - Funny cat video [DgxuH6Xk6lS]' })).toBe(true);
+  expect(isJobOptions({ fileName: 42 })).toBe(false);
+});
+
+test('accepts an optional integer playlistItem in job options', () => {
+  expect(isJobOptions({ playlistItem: 2 })).toBe(true);
+  expect(isJobOptions({ playlistItem: 1.5 })).toBe(false);
 });
 
 test('rejects requests that fail payload constraints', () => {

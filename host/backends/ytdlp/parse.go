@@ -108,10 +108,13 @@ func appendCaptions(result []protocol.Subtitle, source captions, automatic bool)
 	return result
 }
 
-func parseLine(line string) (backendapi.Update, string) {
+func parseLine(line string, fileName *string) (backendapi.Update, string) {
 	var update backendapi.Update
 	if value, ok := strings.CutPrefix(line, "MVDL_T "); ok {
 		update.Title = value
+		if fileName != nil {
+			update.Title = *fileName
+		}
 	} else if value, ok := strings.CutPrefix(line, "MVDL_F "); ok {
 		return update, value
 	} else if value, ok := strings.CutPrefix(line, "MVDL_P "); ok {

@@ -155,7 +155,20 @@ Params:
 | `options` | JobOptions | Optional |
 | `meta` | object | Optional, opaque to the host, at most 4 KB when serialized; returned in every `Job` (the extension stores module id, tab id, page title) |
 
-`JobOptions`: `{ "audioOnly"?: "m4a" | "mp3", "subtitles"?: string[] (language codes), "embedSubtitles"?: boolean }`.
+`JobOptions` accepts the following optional fields.
+
+| Field | Type | Notes |
+|---|---|---|
+| `audioOnly` | `"m4a"` or `"mp3"` | |
+| `subtitles` | string[] | Language codes |
+| `embedSubtitles` | boolean | |
+| `fileName` | string | Download base name without the extension. Must contain 1 to 300 Unicode code points and no NUL. |
+| `playlistItem` | integer | 1-based entry to download when the URL is a playlist, such as a post with several videos. From 1 to 1000. |
+
+When `fileName` is supplied, yt-dlp uses the sanitized base name and appends the output extension.
+The host limits the sanitized name to 150 UTF-8 bytes and uses the default output template if sanitization leaves an empty name.
+Once the backend reports a title, the job uses the original `fileName` as its title.
+When `playlistItem` is supplied, yt-dlp downloads only that entry of the playlist (`--yes-playlist --playlist-items`).
 
 Result: `{ "job": Job }`. The job starts queued; the host starts it as soon as fewer than `maxConcurrent` jobs are running.
 
