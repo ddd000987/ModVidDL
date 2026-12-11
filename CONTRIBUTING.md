@@ -1,5 +1,3 @@
-English | [繁體中文](CONTRIBUTING.zh-TW.md)
-
 # Contributing to ModVidDL
 
 This page is for people who want to build ModVidDL from source, run its tests or add support for a new site. If you only want to use ModVidDL, see the [README](README.md).
