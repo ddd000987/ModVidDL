@@ -89,4 +89,4 @@ ModVidDL 是用來保存你有權保留的影片的工具。使用者須自行�
 
 ---
 
-想自己建置 ModVidDL，或替新網站寫模組？請看 [CONTRIBUTING.zh-TW.md](CONTRIBUTING.zh-TW.md)。
+想自己建置 ModVidDL，或替新網站寫模組？請看 [CONTRIBUTING.md](CONTRIBUTING.md)（英文）。
