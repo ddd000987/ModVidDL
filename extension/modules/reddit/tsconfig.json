@@ -1,0 +1,18 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "outDir": "../../node_modules/.cache/typecheck/module-reddit",
+    "types": []
+  },
+  "include": [
+    "src/**/*.ts",
+    "test/**/*.ts",
+    "locales/en.json"
+  ],
+  "references": [
+    {
+      "path": "../../packages/sdk"
+    }
+  ]
+}

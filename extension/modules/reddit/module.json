@@ -1,0 +1,23 @@
+{
+  "id": "reddit",
+  "apiVersion": 0,
+  "nameKey": "name",
+  "hosts": [
+    "*://*.reddit.com/*"
+  ],
+  "contentScripts": [
+    {
+      "matches": [
+        "*://*.reddit.com/*"
+      ],
+      "js": [
+        "src/content.ts"
+      ],
+      "runAt": "document_idle"
+    }
+  ],
+  "backends": [
+    "yt-dlp"
+  ],
+  "settings": []
+}

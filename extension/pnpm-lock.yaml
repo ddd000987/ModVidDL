@@ -54,6 +54,12 @@ importers:
         specifier: workspace:*
         version: link:../../packages/sdk
 
+  modules/reddit:
+    dependencies:
+      '@modviddl/sdk':
+        specifier: workspace:*
+        version: link:../../packages/sdk
+
   modules/threads:
     dependencies:
       '@modviddl/sdk':

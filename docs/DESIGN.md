@@ -1,6 +1,6 @@
 # ModVidDL — Design
 
-Status: M0, M1 and M2 implemented and checked end to end in Chrome. M3 (Threads), M4 (Instagram), M5 (Facebook) and M6 (X) implemented; end-to-end checks pending.
+Status: M0, M1 and M2 implemented and checked end to end in Chrome. M3 (Threads), M4 (Instagram), M5 (Facebook), M6 (X) and M7 (Reddit) implemented; end-to-end checks pending.
 
 ## 1. Overview
 
@@ -20,7 +20,7 @@ In scope:
 
 - Chromium browsers (Chrome, Edge), extension loaded unpacked in developer mode.
 - Windows for the host.
-- YouTube as the first platform module, Threads as the second, Instagram as the third, Facebook as the fourth, X as the fifth.
+- YouTube as the first platform module, Threads as the second, Instagram as the third, Facebook as the fourth, X as the fifth, Reddit as the sixth.
 - UI in English and Traditional Chinese, switchable, defaulting to the system language.
 
 Out of scope (for now):
@@ -120,6 +120,7 @@ extension/                  pnpm workspace root
     instagram/              @modviddl/module-instagram; depends on sdk only
     facebook/               @modviddl/module-facebook; depends on sdk only
     x/                      @modviddl/module-x; depends on sdk only
+    reddit/                 @modviddl/module-reddit; depends on sdk only
       package.json
       module.json
       src/content.ts
@@ -249,6 +250,8 @@ In-page (Instagram module): the same one-click button, placed after Share in eac
 In-page (Facebook module): the same one-click button, placed after Share in each video's action bar: the row under feed posts and on video pages, or the column of the Reels viewer.
 
 In-page (X module): a download button in each video player's control bar, after the settings button; clicking it opens a menu of the qualities that video has. GIFs have one quality, so they keep a one-click button: before Share in the action bar of a post with a single GIF, or in the top corner of the GIF otherwise.
+
+In-page (Reddit module): on new Reddit, a small round button in the top corner of each Reddit-hosted video; on old Reddit, a download icon in the link list under the post, after share.
 
 ### 5.6 i18n
 
@@ -488,6 +491,12 @@ Done when: a video page and a reel download logged out, and a feed video and a r
 X plays every video from `blob:` URLs, and the MP4 variants only appear in the GraphQL responses the page fetches; reading them would mean patching the page's `fetch`, so the module always passes the post to yt-dlp's Twitter extractor with a `fileName` of the author's display name (or handle) and the post ID. The live markup has no `data-testid` attributes, so posts are found by structure: each post is an `article`, and a quoted post is an `article` nested inside it, so a video belongs to its closest `article` and only that article's own elements count. The post ID comes from the first link of the form `/<user>/status/<id>` with text (the timestamp; a quoted post's cover link has none). X mounts a video player's full control bar only while the pointer is over the video, and removes it when the pointer leaves; the button goes after the bar's settings button (the only `button[data-slot="xds-menu-trigger"][aria-haspopup="menu"]` in the player, since labels are localized) whenever the bar appears, so it shows and hides with the bar. Clicking it opens a menu (`role="menu"`; arrow keys move, Escape and clicks outside close it) that lists the heights the host's `probe` reports for that video, the same variants X's own quality menu offers. The probe starts when the pointer enters the button, so the list is usually ready when the menu opens; until then the menu says it is checking, and the result is kept for the page's lifetime. When the probe fails the menu offers best, 1080p, 720p and 480p instead, with a note. A picked height downloads with `bv*[height<=<h>]+ba/b[height<=<h>]/bv*+ba/b` and a `fileName` ending in the height (`Name [id] 720p`), so different qualities do not overwrite each other; best uses `bv*+ba/b` and no suffix. The module's `quality` setting (best, 1080, 720, 480 or 360; default best) marks the highest listed height at or below it (or the lowest when all are higher) as the default and focuses it. While a download runs the button shows progress and cancels it; once done, the menu adds "Open folder" above the qualities. The menu opens upward and its height is capped at the room between the button and the top of the video. GIFs (a `tweet_video_thumb` poster or a `video.twimg.com/tweet_video/` source) have one quality and no full control bar, so a post with one GIF gets a one-click button before Share in its action bar (the `role="group"` with at least three buttons and no video), and other GIFs get an overlay button in their top corner. yt-dlp lists a post's videos and GIFs (not photos) as playlist entries in media order, followed by the videos of the post it quotes, so every job and probe passes the `playlistItem` option (`--yes-playlist --playlist-items <n>`) with the video's 1-based position among the post's own videos, which is also their order in the page. A `/video/<n>` URL is not used: with `--no-playlist` yt-dlp counts photos too and rejects GIFs. Quoted GIFs always get an overlay, since the quoted post has no action bar. Buttons stop pointer, click and key events so X does not open the post or the media viewer or toggle playback. The control bar's structure was read from a live timeline (December 2026). Content that needs signing in to X fails until cookies are supported.
 
 Done when: a single-video post, a multi-video post and a quoted video download from the timeline and from a post page at a quality chosen from the control bar menu, and a GIF downloads with one click; cancel works from the button and open folder from the menu (from the button for GIFs).
+
+### M7 — Reddit module
+
+Reddit serves its own videos from v.redd.it as DASH with separate video and audio streams (some videos have no audio), and a post holds at most one video, so the module downloads with `bv*+ba/b`. yt-dlp's Reddit extractor reads the post's `.json`, which Reddit refuses without signing in ("Account authentication is required"), so the module passes the v.redd.it playlist straight to yt-dlp instead: the player's `src` as is (it may carry an access token), else the post's `content-href` or old Reddit's `data-url` turned into `https://v.redd.it/<video>/HLSPlaylist.m3u8`. Only when the page shows none (a crosspost, for example) does it fall back to `https://www.reddit.com/comments/<id>/`, which needs cookies. The job has a `fileName` of the post title (cut to 120 characters) and the post ID, or the subreddit and the ID when the title is missing; no `playlistItem` is needed. New Reddit renders each post as a `shreddit-post` whose attributes carry the permalink, the `t3_` fullname, the title and the subreddit, with the media slotted in its light DOM; a video is a `shreddit-player` or `shreddit-player-2` inside it, so ads (`shreddit-ad-post`) and players outside a post are skipped. The post's action bar lives in its shadow root, so the button is an overlay in the top corner of the player's wrapper, which gets `position: relative` when it is static. Old Reddit renders each post as a `.thing.link` with `data-fullname`, `data-permalink`, `data-subreddit` and `data-domain`; posts whose domain or URL is `v.redd.it` get a list item after share in the post's `ul.flat-list.buttons` (a list item cannot host a shadow root, so it wraps the button's host). Link posts to other sites (YouTube, Streamable and so on) are not handled yet. Buttons stop pointer and click events so Reddit does not open the post. NSFW, quarantined and private content needs signing in to Reddit and fails until cookies are supported. The markup was written from Reddit's known structure; neither automated browser could open Reddit, so the end-to-end check is manual.
+
+Done when: a video downloads with sound from the home feed, a subreddit and a post page on both new and old Reddit; cancel and open folder work from the button.
 
 ### Later
 
