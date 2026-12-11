@@ -1,0 +1,25 @@
+{
+  "id": "threads",
+  "apiVersion": 0,
+  "nameKey": "name",
+  "hosts": [
+    "*://*.threads.com/*",
+    "*://*.threads.net/*"
+  ],
+  "contentScripts": [
+    {
+      "matches": [
+        "*://*.threads.com/*",
+        "*://*.threads.net/*"
+      ],
+      "js": [
+        "src/content.ts"
+      ],
+      "runAt": "document_idle"
+    }
+  ],
+  "backends": [
+    "yt-dlp"
+  ],
+  "settings": []
+}

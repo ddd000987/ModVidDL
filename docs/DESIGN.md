@@ -1,6 +1,6 @@
 # ModVidDL — Design
 
-Status: M0, M1 and M2 implemented and checked end to end in Chrome.
+Status: M0, M1 and M2 implemented and checked end to end in Chrome. M3 (Threads) implemented; end-to-end check pending.
 
 ## 1. Overview
 
@@ -20,7 +20,7 @@ In scope:
 
 - Chromium browsers (Chrome, Edge), extension loaded unpacked in developer mode.
 - Windows for the host.
-- YouTube as the first platform module.
+- YouTube as the first platform module, Threads as the second.
 - UI in English and Traditional Chinese, switchable, defaulting to the system language.
 
 Out of scope (for now):
@@ -116,6 +116,7 @@ extension/                  pnpm workspace root
   modules/
     _template/
     youtube/                @modviddl/module-youtube; depends on sdk only
+    threads/                @modviddl/module-threads; depends on sdk only
       package.json
       module.json
       src/content.ts
@@ -237,6 +238,8 @@ Settings page:
 Popup: job list (queued, running, done, failed) with cancel, retry, open folder.
 
 In-page (YouTube module): a Download button next to Share opens a panel with video qualities (with size estimates), audio-only (M4A, MP3) and a subtitles option.
+
+In-page (Threads module): a Download button at the end of each video post's action row. One click downloads every video in the post; the same button then shows progress (click to cancel), and when done opens the folder. No format panel: Threads serves one progressive MP4 per video.
 
 ### 5.6 i18n
 
@@ -448,6 +451,12 @@ Done when:
 In-page Download button (handles YouTube's in-page navigation), format panel, audio-only, subtitles option, notifications, reveal file, cancel from the panel.
 
 Done when: a 10-minute 1080p video and an audio-only MP3 download correctly from a watch page; the module can be disabled and re-enabled without reloading tabs.
+
+### M3 — Threads module
+
+yt-dlp has no Threads extractor and a post page's HTML has no video data, so the module finds the video URL itself: from the data Threads embeds in the page (`video_versions`, all carousel items) or, for posts loaded later, from the `<video>` element. It passes the direct MP4 URL to yt-dlp with a `fileName` job option ("author - caption [post code]"), because yt-dlp would otherwise name the file after the URL hash. Posts are found by structure (`data-pressable-container`, the timestamp link, the action row), not by class names or localized labels. Videos inside quoted posts are skipped.
+
+Done when: a single-video post and a carousel post download from the feed and from a post page, logged in and logged out; cancel and open folder work from the button.
 
 ### Later
 
