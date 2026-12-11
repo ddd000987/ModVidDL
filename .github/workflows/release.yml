@@ -1,0 +1,67 @@
+name: Release
+
+# Pushing a tag such as v0.1.0 builds both parts and opens a draft release.
+# The release notes are written by hand before publishing the draft.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: extension/package.json
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: extension/pnpm-lock.yaml
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: host/go.mod
+          cache-dependency-path: host/go.sum
+
+      - name: Check the version
+        shell: pwsh
+        run: |
+          $version = "$env:GITHUB_REF_NAME" -replace '^v', ''
+          $extension = (Get-Content extension/packages/app/package.json -Raw | ConvertFrom-Json).version
+          if ($extension -ne $version) { throw "Tag $env:GITHUB_REF_NAME does not match the extension version $extension" }
+          "VERSION=$version" >> $env:GITHUB_ENV
+
+      - name: Build the extension
+        working-directory: extension
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm test
+          pnpm build
+
+      - name: Build the host
+        working-directory: host
+        shell: pwsh
+        run: |
+          go test ./...
+          ./build.ps1 -Version $env:VERSION
+
+      - name: Package
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force out | Out-Null
+          Compress-Archive -Path extension/dist/* -DestinationPath "out/ModVidDL-extension-v$env:VERSION.zip"
+          Copy-Item host/build/modviddl-host.exe out/
+          Get-ChildItem out -File | ForEach-Object {
+            "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower())  $($_.Name)"
+          } | Set-Content -Encoding ascii out/SHA256SUMS.txt
+
+      - name: Create a draft release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create $env:GITHUB_REF_NAME --draft --title $env:GITHUB_REF_NAME --notes "Release notes to be written." (Get-ChildItem out -File).FullName

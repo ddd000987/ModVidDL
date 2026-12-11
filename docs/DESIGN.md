@@ -436,6 +436,7 @@ Maintenance: rebuild + Reload for the extension; double-click a newer exe for th
 - Contract tests: both sides validate `protocol/fixtures`.
 - Architecture checks: dependency-cruiser (modules → SDK only; core ↛ modules; modules ↛ each other); a deliberate cross-package import in a test fixture must fail lint; build succeeds with each module folder removed.
 - Manual end-to-end checklist per milestone.
+- GitHub Actions: `ci.yml` runs typecheck, lint, tests and build for the extension and gofmt, vet, tests and build for the host on Windows for every push to `main` and every pull request. `release.yml` runs on a `v*` tag: it checks that the tag matches the extension version, builds both parts and opens a draft release with `modviddl-host.exe`, `ModVidDL-extension-v<version>.zip` and `SHA256SUMS.txt`; the notes are written by hand before publishing.
 
 ## 10. Milestones
 
@@ -513,7 +514,6 @@ Done when: a watch page video downloads with sound at any quality chosen from th
 - More backends: `streamlink` (live), `N_m3u8DL-RE` (complex HLS/DASH), `gallery-dl` (images), `aria2c` (accelerated direct downloads).
 - Cookies for logged-in content (see §12).
 - Scheduled update checks for components and the host.
-- `README.md` + `README.zh-TW.md` before publishing anywhere.
 
 ## 11. Risks
 
