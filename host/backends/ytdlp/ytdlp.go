@@ -33,8 +33,17 @@ func baseArgs(env backendapi.Env) []string {
 		"--js-runtimes", "deno:" + filepath.Join(env.ComponentDir("deno"), "deno.exe")}
 }
 
-func probeArgs(env backendapi.Env, url string) []string {
-	return append(baseArgs(env), "-J", "--", url)
+func probeArgs(env backendapi.Env, params protocol.ProbeParams) []string {
+	args := append(baseArgs(env), "-J")
+	return append(append(args, playlistArgs(params.PlaylistItem)...), "--", params.URL)
+}
+
+// playlistArgs overrides --no-playlist: the page is a playlist and the caller wants one of its entries.
+func playlistArgs(item *int) []string {
+	if item == nil {
+		return nil
+	}
+	return []string{"--yes-playlist", "--playlist-items", strconv.Itoa(*item)}
 }
 
 func downloadArgs(env backendapi.Env, job protocol.Job) []string {
@@ -61,10 +70,7 @@ func downloadArgs(env backendapi.Env, job protocol.Job) []string {
 		}
 		args = append(args, "--write-auto-subs", "--sub-langs", strings.Join(job.Options.Subtitles, ","))
 	}
-	if job.Options.PlaylistItem != nil {
-		// Overrides --no-playlist: the page is a playlist and the job wants one of its entries.
-		args = append(args, "--yes-playlist", "--playlist-items", strconv.Itoa(*job.Options.PlaylistItem))
-	}
+	args = append(args, playlistArgs(job.Options.PlaylistItem)...)
 	return append(args, "--", job.URL)
 }
 
@@ -125,10 +131,10 @@ func toolEnvironment(benv backendapi.Env) []string {
 	return env
 }
 
-func (Backend) Probe(ctx context.Context, env backendapi.Env, url string) (protocol.ProbeResult, error) {
+func (Backend) Probe(ctx context.Context, env backendapi.Env, params protocol.ProbeParams) (protocol.ProbeResult, error) {
 	var stdout bytes.Buffer
 	var stderr toolErrors
-	if err := procutil.Run(ctx, executable(env), probeArgs(env, url), toolEnvironment(env), &stdout, &stderr); err != nil {
+	if err := procutil.Run(ctx, executable(env), probeArgs(env, params), toolEnvironment(env), &stdout, &stderr); err != nil {
 		return protocol.ProbeResult{}, stderr.failure(err)
 	}
 	result, err := parseProbe(stdout.Bytes())

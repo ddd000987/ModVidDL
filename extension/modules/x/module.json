@@ -1,0 +1,54 @@
+{
+  "id": "x",
+  "apiVersion": 0,
+  "nameKey": "name",
+  "hosts": [
+    "*://*.x.com/*",
+    "*://*.twitter.com/*"
+  ],
+  "contentScripts": [
+    {
+      "matches": [
+        "*://*.x.com/*",
+        "*://*.twitter.com/*"
+      ],
+      "js": [
+        "src/content.ts"
+      ],
+      "runAt": "document_idle"
+    }
+  ],
+  "backends": [
+    "yt-dlp"
+  ],
+  "settings": [
+    {
+      "key": "quality",
+      "type": "select",
+      "default": "best",
+      "labelKey": "settings.quality",
+      "options": [
+        {
+          "value": "best",
+          "labelKey": "quality.best"
+        },
+        {
+          "value": "1080",
+          "labelKey": "quality.1080"
+        },
+        {
+          "value": "720",
+          "labelKey": "quality.720"
+        },
+        {
+          "value": "480",
+          "labelKey": "quality.480"
+        },
+        {
+          "value": "360",
+          "labelKey": "quality.360"
+        }
+      ]
+    }
+  ]
+}

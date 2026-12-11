@@ -63,9 +63,16 @@ type ComponentProgress struct {
 	TotalBytes    *int64 `json:"totalBytes,omitempty"`
 }
 
-type ProbeParams struct {
+// Source names the page a backend reads.
+type Source struct {
 	Backend string `json:"backend"`
 	URL     string `json:"url"`
+}
+
+type ProbeParams struct {
+	Source
+	// PlaylistItem picks one entry when the page is a playlist, as JobOptions.PlaylistItem does.
+	PlaylistItem *int `json:"playlistItem,omitempty"`
 }
 
 type ProbeResult struct {
@@ -105,7 +112,7 @@ type JobOptions struct {
 }
 
 type StartParams struct {
-	ProbeParams
+	Source
 	Format  string          `json:"format"`
 	Options *JobOptions     `json:"options,omitempty"`
 	Meta    json.RawMessage `json:"meta,omitempty"`

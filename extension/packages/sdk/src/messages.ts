@@ -22,7 +22,7 @@ export interface ExtensionMethods {
   'module.disable': [{ moduleId: string }, undefined];
   'module.setting': [{ moduleId: string; key: string; value: SettingValue }, undefined];
   'module.settings': [{ moduleId: string }, ModuleSettings];
-  'module.probe': [BackendSelection & { moduleId: string; url: string }, HostMethods['probe'][1]];
+  'module.probe': [BackendSelection & { moduleId: string; url: string; playlistItem?: number }, HostMethods['probe'][1]];
   'module.download': [BackendSelection & { moduleId: string; url: string; format: string; options?: JobOptions }, Job];
   'module.reveal': [{ moduleId: string; id: string }, HostMethods['job.reveal'][1]];
   'module.cancel': [{ moduleId: string; id: string }, Job];

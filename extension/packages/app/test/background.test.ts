@@ -78,10 +78,12 @@ test('the worker selects declared backends, adds tab metadata, and scopes reveal
   await expect(request({ kind: 'module.probe', data: { moduleId: 'example', url } }))
     .resolves.toEqual({ ok: true, result: probe });
   expect(sent.find(message => message.type === 'probe')?.params).toEqual({ backend: 'first', url });
+  await request({ kind: 'module.probe', data: { moduleId: 'example', url, playlistItem: 2 } });
+  expect(sent.filter(message => message.type === 'probe').at(-1)?.params).toEqual({ backend: 'first', url, playlistItem: 2 });
 
   await expect(request({ kind: 'module.probe', data: { moduleId: 'example', url, backend: 'undeclared' } }))
     .resolves.toMatchObject({ ok: false, error: { code: 'bad_request' } });
-  expect(sent.filter(message => message.type === 'probe')).toHaveLength(1);
+  expect(sent.filter(message => message.type === 'probe')).toHaveLength(2);
 
   const params = { moduleId: 'example', backend: 'second', url, format: 'best', options: { embedSubtitles: true } };
   const hostParams = {

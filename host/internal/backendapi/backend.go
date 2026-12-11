@@ -16,7 +16,8 @@ type Env struct {
 type Backend interface {
 	ID() string
 	Components() []string
-	Probe(ctx context.Context, env Env, url string) (protocol.ProbeResult, error)
+	// Probe reads the page at params.URL, or one entry of it when params.PlaylistItem is set.
+	Probe(ctx context.Context, env Env, params protocol.ProbeParams) (protocol.ProbeResult, error)
 	Download(ctx context.Context, env Env, job protocol.Job, report func(Update)) (outputFile string, err error)
 }
 

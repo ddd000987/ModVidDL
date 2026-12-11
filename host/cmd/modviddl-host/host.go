@@ -126,7 +126,7 @@ func handlers(store jobs.Store, progress func(protocol.ComponentProgress)) proto
 				return nil, err
 			}
 			env := store.BackendEnv(settings.DownloadDir)
-			result, err := backend.Probe(ctx, env, params.URL)
+			result, err := backend.Probe(ctx, env, params)
 			if err != nil {
 				return nil, protocol.Fail("backend_failed", err.Error())
 			}

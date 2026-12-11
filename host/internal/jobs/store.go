@@ -149,12 +149,22 @@ func ValidateProbe(params protocol.ProbeParams) (backends.Backend, error) {
 	if err != nil || parsed.Hostname() == "" || (parsed.Scheme != "http" && parsed.Scheme != "https") {
 		return nil, protocol.Fail("bad_request", "url must be an HTTP or HTTPS URL")
 	}
+	if err := validatePlaylistItem(params.PlaylistItem); err != nil {
+		return nil, err
+	}
 	return backend, nil
+}
+
+func validatePlaylistItem(item *int) error {
+	if item != nil && (*item < 1 || *item > 1000) {
+		return protocol.Fail("bad_request", "playlistItem must be from 1 to 1000")
+	}
+	return nil
 }
 
 func (s Store) Start(ctx context.Context, p protocol.StartParams) (protocol.JobResult, error) {
 	var result protocol.JobResult
-	if _, err := ValidateProbe(p.ProbeParams); err != nil {
+	if _, err := ValidateProbe(protocol.ProbeParams{Source: p.Source}); err != nil {
 		return result, err
 	}
 	if p.Format == "" || utf8.RuneCountInString(p.Format) > 200 || strings.HasPrefix(p.Format, "-") || strings.ContainsRune(p.Format, 0) {
@@ -169,8 +179,8 @@ func (s Store) Start(ctx context.Context, p protocol.StartParams) (protocol.JobR
 				return result, protocol.Fail("bad_request", "fileName must contain 1 to 300 characters and no NUL")
 			}
 		}
-		if options.PlaylistItem != nil && (*options.PlaylistItem < 1 || *options.PlaylistItem > 1000) {
-			return result, protocol.Fail("bad_request", "playlistItem must be from 1 to 1000")
+		if err := validatePlaylistItem(options.PlaylistItem); err != nil {
+			return result, err
 		}
 		if options.AudioOnly != "" && options.AudioOnly != "m4a" && options.AudioOnly != "mp3" {
 			return result, protocol.Fail("bad_request", "audioOnly must be m4a or mp3")

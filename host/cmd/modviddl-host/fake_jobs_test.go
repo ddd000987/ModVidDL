@@ -177,7 +177,7 @@ func TestFakeJobs(t *testing.T) {
 		}
 		assertNoStaging(t, dir)
 		assertFileContent(t, sentinel, []byte("finished video"))
-		missing, err := store.Start(t.Context(), protocol.StartParams{ProbeParams: protocol.ProbeParams{Backend: "yt-dlp", URL: "https://example.com/video"}, Format: "best"})
+		missing, err := store.Start(t.Context(), protocol.StartParams{Source: protocol.Source{Backend: "yt-dlp", URL: "https://example.com/video"}, Format: "best"})
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -199,7 +199,7 @@ func TestFakeJobs(t *testing.T) {
 			{"fake", "https://example.com", "fake", `{"text":"` + strings.Repeat("x", 4096) + `"}`},
 		} {
 			_, err := store.Start(t.Context(), protocol.StartParams{
-				ProbeParams: protocol.ProbeParams{Backend: tc.backend, URL: tc.url}, Format: tc.format, Meta: json.RawMessage(tc.meta),
+				Source: protocol.Source{Backend: tc.backend, URL: tc.url}, Format: tc.format, Meta: json.RawMessage(tc.meta),
 			})
 			checkJobError(t, err, "bad_request")
 		}
@@ -208,7 +208,7 @@ func TestFakeJobs(t *testing.T) {
 
 func startFake(t *testing.T, store jobs.Store, url string) protocol.Job {
 	t.Helper()
-	result, err := store.Start(t.Context(), protocol.StartParams{ProbeParams: protocol.ProbeParams{Backend: "fake", URL: url}, Format: "fake"})
+	result, err := store.Start(t.Context(), protocol.StartParams{Source: protocol.Source{Backend: "fake", URL: url}, Format: "fake"})
 	if err != nil || result.Job.State != "queued" {
 		t.Fatalf("start: %+v, %v", result, err)
 	}

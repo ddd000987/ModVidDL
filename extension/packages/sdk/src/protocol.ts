@@ -33,6 +33,8 @@ export interface Format {
   sizeApprox?: boolean;
 }
 export interface Subtitle { lang: string; name: string; auto: boolean }
+/** `playlistItem` picks one entry when the page is a playlist, as it does for a job. */
+export interface ProbeParams { backend: string; url: string; playlistItem?: number }
 export interface ProbeResult { title: string; durationSec?: number; thumbnail?: string; formats: Format[]; subtitles: Subtitle[] }
 export interface JobOptions {
   audioOnly?: 'm4a' | 'mp3'; subtitles?: string[]; embedSubtitles?: boolean; fileName?: string; playlistItem?: number
@@ -80,7 +82,7 @@ export interface HostMethods {
   'components.ensure': [{ backends: string[] }, ComponentsResult];
   'components.update': [{ ids?: string[] } | undefined, ComponentsResult & { updated: Update[] }];
   'components.prune': [{ keepBackends: string[] }, ComponentsResult & Removed];
-  probe: [{ backend: string; url: string }, ProbeResult];
+  probe: [ProbeParams, ProbeResult];
   'job.start': [JobStart, { job: Job }];
   'job.list': [undefined, { jobs: Job[] }];
   'job.cancel': [{ id: string }, { job: Job }];
@@ -201,7 +203,7 @@ const params: { [K in HostMethod]: Guard<HostMethods[K][0]> } = {
   'components.ensure': shape<{ backends: string[] }>({ backends: strings }),
   'components.update': ids,
   'components.prune': shape<{ keepBackends: string[] }>({ keepBackends: strings }),
-  probe: shape<{ backend: string; url: string }>({ backend: string, url: httpUrl }),
+  probe: shape<ProbeParams>({ backend: string, url: httpUrl, playlistItem: optional(integer) }),
   'job.start': shape<JobStart>({
     backend: string, url: httpUrl, format: selector, options: optional(isJobOptions), meta: optional(metadata),
   }),

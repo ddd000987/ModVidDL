@@ -1,6 +1,6 @@
 # ModVidDL — Design
 
-Status: M0, M1 and M2 implemented and checked end to end in Chrome. M3 (Threads), M4 (Instagram) and M5 (Facebook) implemented; end-to-end checks pending.
+Status: M0, M1 and M2 implemented and checked end to end in Chrome. M3 (Threads), M4 (Instagram), M5 (Facebook) and M6 (X) implemented; end-to-end checks pending.
 
 ## 1. Overview
 
@@ -20,7 +20,7 @@ In scope:
 
 - Chromium browsers (Chrome, Edge), extension loaded unpacked in developer mode.
 - Windows for the host.
-- YouTube as the first platform module, Threads as the second, Instagram as the third, Facebook as the fourth.
+- YouTube as the first platform module, Threads as the second, Instagram as the third, Facebook as the fourth, X as the fifth.
 - UI in English and Traditional Chinese, switchable, defaulting to the system language.
 
 Out of scope (for now):
@@ -119,6 +119,7 @@ extension/                  pnpm workspace root
     threads/                @modviddl/module-threads; depends on sdk only
     instagram/              @modviddl/module-instagram; depends on sdk only
     facebook/               @modviddl/module-facebook; depends on sdk only
+    x/                      @modviddl/module-x; depends on sdk only
       package.json
       module.json
       src/content.ts
@@ -194,7 +195,7 @@ SDK surface available to content scripts (draft):
 
 | Function | Purpose |
 |---|---|
-| `probe(url)` | Ask the backend for available formats |
+| `probe(url, { playlistItem })` | Ask the backend for available formats; `playlistItem` picks one entry of a playlist page |
 | `startDownload(url, formatId, options)` | Start a job, returns job id |
 | `onJobUpdate(cb)` | Progress / done / error events for jobs started from this tab |
 | `reveal(jobId)` / `cancel(jobId)` | Open the folder of, or cancel, a job this module started from this tab; the core refuses any other job |
@@ -246,6 +247,8 @@ In-page (Threads module): a Download button at the end of each video post's acti
 In-page (Instagram module): the same one-click button, placed after Share in each video post's action bar: the row of feed and post pages, or the column of the Reels viewer.
 
 In-page (Facebook module): the same one-click button, placed after Share in each video's action bar: the row under feed posts and on video pages, or the column of the Reels viewer.
+
+In-page (X module): a download button in each video player's control bar, after the settings button; clicking it opens a menu of the qualities that video has. GIFs have one quality, so they keep a one-click button: before Share in the action bar of a post with a single GIF, or in the top corner of the GIF otherwise.
 
 ### 5.6 i18n
 
@@ -383,7 +386,7 @@ Full reference lives in `protocol/PROTOCOL.md`; every message carries `protocolV
 | `components.ensure { backends }` | `components.progress` events, then result |
 | `components.update` | progress events, then result |
 | `components.prune` | removed components |
-| `probe { backend, url, options }` | formats (trimmed to < 1 MB) |
+| `probe { backend, url, playlistItem? }` | formats (trimmed to < 1 MB); `playlistItem` probes one entry of a playlist page (`--yes-playlist --playlist-items <n>`) |
 | `job.start { backend, url, formatId, options }` | job id |
 | `job.list` | all known jobs and their state |
 | `job.cancel { id }` | result |
@@ -475,6 +478,12 @@ Done when: a Reel and a carousel post download from a post page logged out, and 
 Facebook embeds the video's progressive MP4 URLs (with sound) in the page it first loads: `browser_native_hd_url` / `browser_native_sd_url` (in `videoDeliveryLegacyFields`) when logged out, and a `progressive_urls` list with HD and SD entries (in `videoDeliveryResponseFragment`) when logged in. The module downloads the best of those directly with a `fileName` of the owner's name and the video ID. Videos loaded later by scrolling (the feed, the next reels) are not in that data and play from `blob:` URLs; for them the module passes `https://www.facebook.com/watch/?v=<id>` to yt-dlp's Facebook extractor with `bv*+ba/b`, which works for public videos (it has no cookies yet). The video ID comes from the player's `data-video-id`, then from a link to the video in the post, then from the page URL when the post is in the middle of the screen; feed posts only fill in their timestamp link on hover, so the attribute is the main source. Icons are CSS sprites in `<i>` elements or SVGs with localized labels, so the action bar is found by structure: the innermost element with at least three items that each hold one or two buttons with an icon and no image, link or video. The player's own controls also form such a row; they are told apart because they sit mostly over the video, while the action bar sits beside it (a feed row can overlap the video's bottom edge by a pixel or two). In a row the button goes after the last bar item (share, before the reactions summary); in the Reels viewer's column it goes after the last item with a count (share, before more).
 
 Done when: a video page and a reel download logged out, and a feed video and a reel in the Reels viewer download logged in; cancel and open folder work from the button.
+
+### M6 — X module
+
+X plays every video from `blob:` URLs, and the MP4 variants only appear in the GraphQL responses the page fetches; reading them would mean patching the page's `fetch`, so the module always passes the post to yt-dlp's Twitter extractor with a `fileName` of the author's display name (or handle) and the post ID. The live markup has no `data-testid` attributes, so posts are found by structure: each post is an `article`, and a quoted post is an `article` nested inside it, so a video belongs to its closest `article` and only that article's own elements count. The post ID comes from the first link of the form `/<user>/status/<id>` with text (the timestamp; a quoted post's cover link has none). X mounts a video player's full control bar only while the pointer is over the video, and removes it when the pointer leaves; the button goes after the bar's settings button (the only `button[data-slot="xds-menu-trigger"][aria-haspopup="menu"]` in the player, since labels are localized) whenever the bar appears, so it shows and hides with the bar. Clicking it opens a menu (`role="menu"`; arrow keys move, Escape and clicks outside close it) that lists the heights the host's `probe` reports for that video, the same variants X's own quality menu offers. The probe starts when the pointer enters the button, so the list is usually ready when the menu opens; until then the menu says it is checking, and the result is kept for the page's lifetime. When the probe fails the menu offers best, 1080p, 720p and 480p instead, with a note. A picked height downloads with `bv*[height<=<h>]+ba/b[height<=<h>]/bv*+ba/b` and a `fileName` ending in the height (`Name [id] 720p`), so different qualities do not overwrite each other; best uses `bv*+ba/b` and no suffix. The module's `quality` setting (best, 1080, 720, 480 or 360; default best) marks the highest listed height at or below it (or the lowest when all are higher) as the default and focuses it. While a download runs the button shows progress and cancels it; once done, the menu adds "Open folder" above the qualities. The menu opens upward and its height is capped at the room between the button and the top of the video. GIFs (a `tweet_video_thumb` poster or a `video.twimg.com/tweet_video/` source) have one quality and no full control bar, so a post with one GIF gets a one-click button before Share in its action bar (the `role="group"` with at least three buttons and no video), and other GIFs get an overlay button in their top corner. yt-dlp lists a post's videos and GIFs (not photos) as playlist entries in media order, followed by the videos of the post it quotes, so every job and probe passes the `playlistItem` option (`--yes-playlist --playlist-items <n>`) with the video's 1-based position among the post's own videos, which is also their order in the page. A `/video/<n>` URL is not used: with `--no-playlist` yt-dlp counts photos too and rejects GIFs. Quoted GIFs always get an overlay, since the quoted post has no action bar. Buttons stop pointer, click and key events so X does not open the post or the media viewer or toggle playback. The control bar's structure was read from a live timeline (December 2026). Content that needs signing in to X fails until cookies are supported.
+
+Done when: a single-video post, a multi-video post and a quoted video download from the timeline and from a post page at a quality chosen from the control bar menu, and a GIF downloads with one click; cancel works from the button and open folder from the menu (from the button for GIFs).
 
 ### Later
 

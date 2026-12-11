@@ -22,7 +22,7 @@ type Backend struct{}
 func (Backend) ID() string           { return "fake" }
 func (Backend) Components() []string { return []string{} }
 
-func (Backend) Probe(context.Context, backendapi.Env, string) (protocol.ProbeResult, error) {
+func (Backend) Probe(context.Context, backendapi.Env, protocol.ProbeParams) (protocol.ProbeResult, error) {
 	return protocol.ProbeResult{Title: "Fake video", Formats: []protocol.Format{{ID: "fake", Ext: "bin", Kind: "av"}}, Subtitles: []protocol.Subtitle{}}, nil
 }
 

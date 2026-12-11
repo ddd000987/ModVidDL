@@ -47,8 +47,10 @@ export function createModuleApi(moduleId: string, runtime: ModuleRuntime = chrom
   }
 
   return {
-    probe(url: string, selection?: BackendSelection & ModuleCallOptions) {
-      return call({ kind: 'module.probe', data: { moduleId, url, backend: selection?.backend } }, selection);
+    /** `playlistItem` picks one entry when the page is a playlist, as the job option does. */
+    probe(url: string, selection?: BackendSelection & ModuleCallOptions & { playlistItem?: number }) {
+      return call({ kind: 'module.probe', data: { moduleId, url, backend: selection?.backend,
+        playlistItem: selection?.playlistItem } }, selection);
     },
     startDownload(url: string, format: string, options?: JobOptions, selection?: BackendSelection & ModuleCallOptions) {
       return call({ kind: 'module.download', data: { moduleId, url, format, options, backend: selection?.backend } }, selection);

@@ -82,7 +82,7 @@ const routes: Routes = {
   'module.probe': async (data, sender) => {
     requiredTab(sender);
     const backend = await moduleBackend(data.moduleId, data);
-    return host.request('probe', { backend, url: data.url });
+    return host.request('probe', { backend, url: data.url, playlistItem: data.playlistItem });
   },
   'module.download': async (data, sender) => {
     const tab = requiredTab(sender);

@@ -2,6 +2,7 @@ package ytdlp
 
 import (
 	"encoding/json"
+	"errors"
 	"math"
 	"slices"
 	"strconv"
@@ -29,6 +30,20 @@ type captions map[string][]struct {
 }
 
 func parseProbe(data []byte) (protocol.ProbeResult, error) {
+	// With --playlist-items, -J prints the playlist with the picked entry inside it.
+	var playlist struct {
+		Type    string            `json:"_type"`
+		Entries []json.RawMessage `json:"entries"`
+	}
+	if err := json.Unmarshal(data, &playlist); err != nil {
+		return protocol.ProbeResult{}, err
+	}
+	if playlist.Type == "playlist" {
+		if len(playlist.Entries) == 0 {
+			return protocol.ProbeResult{}, errors.New("the playlist has no such entry")
+		}
+		return parseProbe(playlist.Entries[0])
+	}
 	var info struct {
 		Title     string       `json:"title"`
 		Duration  *float64     `json:"duration"`

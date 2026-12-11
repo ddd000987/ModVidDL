@@ -11,9 +11,9 @@ import (
 func TestStartRejectsInvalidPlaylistItem(t *testing.T) {
 	for _, item := range []int{0, -1, 1001} {
 		params := protocol.StartParams{
-			ProbeParams: protocol.ProbeParams{Backend: "yt-dlp", URL: "https://example.com/video.mp4"},
-			Format:      "best",
-			Options:     &protocol.JobOptions{PlaylistItem: &item},
+			Source:  protocol.Source{Backend: "yt-dlp", URL: "https://example.com/video.mp4"},
+			Format:  "best",
+			Options: &protocol.JobOptions{PlaylistItem: &item},
 		}
 		_, err := (Store{}).Start(t.Context(), params)
 		var failure *protocol.ErrorInfo
@@ -31,9 +31,9 @@ func TestStartRejectsInvalidFileName(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			params := protocol.StartParams{
-				ProbeParams: protocol.ProbeParams{Backend: "yt-dlp", URL: "https://example.com/video.mp4"},
-				Format:      "best",
-				Options:     &protocol.JobOptions{FileName: &tc.fileName},
+				Source:  protocol.Source{Backend: "yt-dlp", URL: "https://example.com/video.mp4"},
+				Format:  "best",
+				Options: &protocol.JobOptions{FileName: &tc.fileName},
 			}
 			_, err := (Store{}).Start(t.Context(), params)
 			var failure *protocol.ErrorInfo

@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 
@@ -25,8 +26,14 @@ func TestArgs(t *testing.T) {
 	base := []string{"--ignore-config", "--no-playlist", "--encoding", "utf-8",
 		"--compat-options", "no-certifi",
 		"--ffmpeg-location", env.ComponentDir("ffmpeg"), "--js-runtimes", "deno:" + filepath.Join(env.ComponentDir("deno"), "deno.exe")}
-	if got, want := probeArgs(env, job.URL), append(base, "-J", "--", job.URL); !reflect.DeepEqual(got, want) {
+	probe := protocol.ProbeParams{Source: protocol.Source{Backend: "yt-dlp", URL: job.URL}}
+	if got, want := probeArgs(env, probe), append(slices.Clone(base), "-J", "--", job.URL); !reflect.DeepEqual(got, want) {
 		t.Fatalf("probe args: %q", got)
+	}
+	item := 2
+	probe.PlaylistItem = &item
+	if got, want := probeArgs(env, probe), append(slices.Clone(base), "-J", "--yes-playlist", "--playlist-items", "2", "--", job.URL); !reflect.DeepEqual(got, want) {
+		t.Fatalf("probe playlist args: %q", got)
 	}
 	want := append(base, "-f", job.Format, "--newline", "--no-quiet", "--no-simulate", "--no-mtime", "--windows-filenames", "-P", env.DownloadDir, "-o", "%(title).150B [%(id)s].%(ext)s",
 		"--progress-template", "download:MVDL_P %(progress.status)s|%(progress.downloaded_bytes)s|%(progress.total_bytes)s|%(progress.total_bytes_estimate)s|%(progress.speed)s|%(progress.eta)s",
@@ -45,7 +52,7 @@ func TestArgs(t *testing.T) {
 			t.Errorf("download args for %q: %q", tc.name, got)
 		}
 	}
-	item := 3
+	item = 3
 	job.Options.PlaylistItem = &item
 	got := downloadArgs(env, job)
 	if tail := got[len(got)-5:]; !reflect.DeepEqual(tail, []string{"--yes-playlist", "--playlist-items", "3", "--", job.URL}) {
@@ -97,6 +104,16 @@ func TestRecordedProbe(t *testing.T) {
 	}
 	if !reflect.DeepEqual(got, want.Result) {
 		t.Fatalf("mapped result: %+v", got)
+	}
+}
+
+func TestProbePlaylistEntry(t *testing.T) {
+	got, err := parseProbe([]byte(`{"_type":"playlist","title":"post","entries":[{"title":"second","formats":[{"format_id":"hls-720","ext":"mp4","height":720,"vcodec":"avc1","acodec":"none"}]}]}`))
+	if err != nil || got.Title != "second" || len(got.Formats) != 1 || *got.Formats[0].Height != 720 {
+		t.Fatalf("entry: %+v, %v", got, err)
+	}
+	if _, err := parseProbe([]byte(`{"_type":"playlist","entries":[]}`)); err == nil {
+		t.Fatal("empty playlist parsed")
 	}
 }
 
