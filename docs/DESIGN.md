@@ -278,6 +278,8 @@ One executable, `modviddl-host.exe`, dispatches on its arguments:
 4. Write an uninstall entry under `HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\ModVidDL` (`DisplayName`, `DisplayVersion`, `InstallLocation`, `UninstallString = "<exe>" --uninstall`, `NoModify`, `NoRepair`).
 5. Show "Installed, return to the browser".
 
+Double-clicking opens a setup wizard (§6.4) instead of installing at once: a welcome page (what the host is, where it goes, no admin rights) with Install and Cancel; an update page when an older version is installed; or, when this or a newer version is installed, a status page with Reinstall and Uninstall command links. Install runs behind a progress page and ends on a finish page with a link to the installation folder; a failure page shows the error under "details" and links to the log folder.
+
 No admin rights needed. The exe is unsigned for personal use; SmartScreen shows a warning once.
 
 ### 6.2 Upgrade
@@ -290,7 +292,9 @@ Remove registry keys, manifest, `bin\` and state; then delete the exe and folder
 
 ### 6.4 Dialogs
 
-Native Win32 only: `MessageBoxW` for simple messages, `TaskDialogIndirect` for progress. No GUI framework. Strings come from `host/locales/*.json`, chosen by `GetUserDefaultUILanguage`, fallback English.
+Native Win32 only, no GUI framework. The setup wizard is one `TaskDialogIndirect` window that navigates between pages (`host/internal/taskdialog`); the background work runs on a goroutine and the dialog's timer callback moves to the next page when it ends. Each page has the same fixed width so the window does not jump, and the progress page stays at least 0.8 s so it can be read. Uninstall removes the program folder only after the window closes, as the running exe may live in it. Strings come from `host/locales/*.json`, chosen by `GetUserDefaultUILanguage`, fallback English.
+
+Task dialogs need Common Controls v6, which the exe gets from its application manifest. `build.ps1` generates the resource object (`cmd/modviddl-host/rsrc_windows_amd64.syso`, not committed) with `go-winres` from `host/winres/`: the manifest (Common Controls v6, per-monitor DPI awareness, long paths), the icon and the version resource. A plain `go build` has none of these and falls back to `MessageBoxW` dialogs.
 
 ## 7. Host internals
 

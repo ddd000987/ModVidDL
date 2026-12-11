@@ -15,6 +15,7 @@ import (
 	"modviddl/host/internal/i18n"
 	"modviddl/host/internal/install"
 	"modviddl/host/internal/paths"
+	"modviddl/host/internal/taskdialog"
 )
 
 const (
@@ -76,6 +77,12 @@ func run(args []string) int {
 
 	catalog := i18n.Default()
 	switch {
+	case len(args) == 0 && taskdialog.Available():
+		return runWizard(env, catalog, logger, false)
+	case len(args) == 1 && args[0] == "--uninstall" && taskdialog.Available():
+		return runWizard(env, catalog, logger, true)
+	// Builds without the manifest resource (plain go build) lack task
+	// dialogs and fall back to message boxes.
 	case len(args) == 0:
 		return installHost(env, catalog, logger)
 	case len(args) == 1 && args[0] == "--uninstall":
@@ -146,15 +153,19 @@ func uninstallHost(env install.Env, catalog i18n.Catalog, logger *log.Logger) in
 }
 
 func dialog(catalog i18n.Catalog, key string, values map[string]string, flags uintptr) uintptr {
+	return messageText(catalog, catalog.Text(key, values), flags)
+}
+
+func messageText(catalog i18n.Catalog, text string, flags uintptr) uintptr {
 	title, _ := windows.UTF16PtrFromString(catalog.Text("title", nil))
-	body, _ := windows.UTF16PtrFromString(catalog.Text(key, values))
+	body, _ := windows.UTF16PtrFromString(text)
 	result, _, _ := messageBox.Call(0, uintptr(unsafe.Pointer(body)), uintptr(unsafe.Pointer(title)), flags)
 	return result
 }
 
 func reportFailure(catalog i18n.Catalog, logger *log.Logger, key string, err error) int {
 	logger.Print(err)
-	dialog(catalog, key, nil, mbOK)
+	messageText(catalog, catalog.Text(key, nil)+"\n\n"+catalog.Text("failed_body", nil), mbOK)
 	return 1
 }
 
