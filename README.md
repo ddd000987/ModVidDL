@@ -2,19 +2,29 @@ English | [繁體中文](README.zh-TW.md)
 
 # ModVidDL
 
-A modular video-download extension for Chromium browsers. Each platform is a module you turn on in the settings; modules you do not enable hold no permissions and use no memory. Downloads are done on your computer by a small local program (the host) that drives [yt-dlp](https://github.com/yt-dlp/yt-dlp).
+**Download videos with one click, right next to the video you are watching.**
 
-## Features
+ModVidDL is a browser extension for Chrome and Edge. It puts a Download button on the page itself, next to the player or the post's buttons, so you never have to copy a link into another website or app.
 
-- A Download button on the page itself, next to the player or the post's actions, with a quality menu where the platform offers several.
-- Progress on the button and on the toolbar badge; downloads keep running after you close the tab.
-- A notification when a download is done; clicking it opens the folder.
-- The host installs yt-dlp, ffmpeg and deno only when a module needs them, verifies their checksums and updates them from the settings page.
-- English and Traditional Chinese interface, following the browser's language.
+<!--
+  Demo GIF goes here: clicking the Download button, the progress on the button, then the "done" notification.
+  Save it as docs/images/demo.gif and replace this comment with:
+  ![ModVidDL demo](docs/images/demo.gif)
+-->
 
-## Supported platforms
+## Why ModVidDL
 
-| Platform | What can be downloaded |
+- **One click, on the page.** The Download button sits next to the video. Where the site offers several qualities, pick one from its menu.
+- **Only the sites you choose.** Each site is a separate module that you turn on in the settings. A module you leave off gets no access to that site and uses no memory.
+- **No setup for the download tools.** The download engine ([yt-dlp](https://github.com/yt-dlp/yt-dlp), ffmpeg, deno) is fetched for you when a module first needs it, checked before use, and updated from the settings page. You never open a command line, and you need no admin rights.
+- **Keeps going in the background.** Progress shows on the button and the toolbar icon. Downloads continue after you close the tab, and a notification tells you when one is done. Click it to open the folder.
+- **Your browser's download list stays clean.** Files go to their own folder, and the toolbar popup lists your recent downloads.
+- **English and Traditional Chinese**, following your browser's language.
+- **Open source** under the MIT license.
+
+## Supported sites
+
+| Site | What you can download |
 |---|---|
 | YouTube | Videos, Shorts |
 | Threads | Video posts |
@@ -24,50 +34,59 @@ A modular video-download extension for Chromium browsers. Each platform is a mod
 | Reddit | Reddit-hosted video posts |
 | Hanime1 | Watch pages |
 
-Content that needs signing in (private, age-restricted or NSFW posts on some platforms) is not supported yet. DRM-protected content is never supported.
+## What you need
 
-## Requirements
-
-- Windows 10 or 11 (64-bit) for the host.
-- Chrome or Edge 116 or later.
+- Windows 10 or 11 (64-bit).
+- Chrome or Edge, version 116 or later.
 
 ## Install
 
-1. Download `modviddl-host.exe` and `ModVidDL-extension-<version>.zip` from the [latest release](https://github.com/ddd000987/ModVidDL/releases/latest).
-2. Unzip the extension into a folder you will keep; the browser loads it from there.
-3. Open `chrome://extensions` (or `edge://extensions`), turn on **Developer mode**, click **Load unpacked** and choose that folder. The settings page opens.
-4. Double-click `modviddl-host.exe` and click **Install**. It needs no admin rights and installs to `%LOCALAPPDATA%\Programs\ModVidDL`. The exe is not code-signed, so Windows SmartScreen may warn you the first time: click **More info**, then **Run anyway**.
-5. Back in the settings page, the host shows as connected. Turn on the modules you want and allow the site permission the browser asks for. The host then downloads the tools that module needs.
+ModVidDL has two parts: the extension in your browser, and a small helper program on your computer that does the actual downloading.
 
-To upgrade, load the new extension folder (or replace the files and click **Reload**) and double-click the new `modviddl-host.exe`. To uninstall the host, use **Settings → Apps** in Windows.
+1. Go to the [latest release](https://github.com/ddd000987/ModVidDL/releases/latest) and download two files: `modviddl-host.exe` (the helper program) and `ModVidDL-extension-v<version>.zip` (the extension).
+2. Unzip the extension into a folder you will keep, for example in your Documents. The browser loads it from that folder, so don't delete it.
+3. In the address bar, open `chrome://extensions` (in Edge, `edge://extensions`). Turn on **Developer mode**, click **Load unpacked** and choose the folder from step 2. The ModVidDL settings page opens.
+4. Double-click `modviddl-host.exe` and click **Install**. It needs no admin rights.
+   Windows may show a blue "Windows protected your PC" warning the first time, because the program is not signed. Click **More info**, then **Run anyway**.
+5. Go back to the settings page. It shows the helper as connected. Turn on the sites you want, and click **Allow** when the browser asks for access to that site.
 
-## Use
+That's it. The first time you use a site, ModVidDL downloads the tools it needs, which can take a minute.
 
-Open a video on a supported site and click the Download button. Files go to `Downloads\ModVidDL` by default; you can change the folder in the settings. They do not appear in the browser's download list; the toolbar popup lists recent downloads.
+**Updating:** download the new files, unzip the extension over the old folder and click **Reload** on `chrome://extensions`, then double-click the new `modviddl-host.exe`.
 
-## Build from source
+**Uninstalling:** remove the extension on `chrome://extensions`, and remove the helper in Windows **Settings → Apps**.
 
-You need [Node.js](https://nodejs.org/) 24, [pnpm](https://pnpm.io/) 11 and [Go](https://go.dev/) 1.26.
+## How to use
 
-```powershell
-cd extension
-pnpm install
-pnpm build        # writes extension/dist
-pnpm test
-```
+1. Open a video on a supported site.
+2. Click the **Download** button next to the video.
+3. Watch the progress on the button. When the notification appears, click it to open the folder.
 
-```powershell
-cd host
-./build.ps1 -Version 0.1.0   # writes host/build/modviddl-host.exe
-go test ./...
-```
+## FAQ
 
-Load `extension/dist` as an unpacked extension. The manifest holds a fixed key, so the extension ID stays the same and the host accepts it. The design, protocol and module contract are described in [docs/DESIGN.md](docs/DESIGN.md) and [protocol/PROTOCOL.md](protocol/PROTOCOL.md); [extension/modules/_template](extension/modules/_template) is a starting point for a new module.
+**Where are my files?**
+In `Downloads\ModVidDL` unless you change the folder in the settings. They do not show up in the browser's own download list. Click the ModVidDL icon in the toolbar to see your recent downloads.
+
+**Why don't I see a Download button?**
+Check that the site's module is turned on in the settings, that you allowed the browser's access request, and that the settings page shows the helper as connected. Then reload the video page.
+
+**Can I download videos that need signing in?**
+Not yet. Private, age-restricted or NSFW posts that need an account on some sites are not supported for now. Videos protected by DRM, such as on paid streaming services, will never be supported.
+
+**Why do I need the helper program?**
+Browsers can't run download tools like yt-dlp and ffmpeg by themselves. The helper runs them on your computer and keeps them up to date, so you don't have to.
+
+**Does it work on Mac or Linux?**
+No. The helper program runs on Windows only.
 
 ## Disclaimer
 
-ModVidDL is a tool for saving videos you are allowed to keep. You are responsible for following each site's terms of service and the copyright laws that apply to you. The project is not affiliated with any of the supported platforms.
+ModVidDL is a tool for saving videos you are allowed to keep. You are responsible for following each site's terms of service and the copyright laws that apply to you. The project is not affiliated with any of the supported sites.
 
 ## License
 
-[MIT](LICENSE). yt-dlp, ffmpeg and deno are downloaded from their own releases at run time and keep their own licenses.
+[MIT](LICENSE). yt-dlp, ffmpeg and deno are downloaded from their own releases when needed and keep their own licenses.
+
+---
+
+Want to build ModVidDL yourself or add a new site? See [CONTRIBUTING.md](CONTRIBUTING.md).
