@@ -1,6 +1,6 @@
 # ModVidDL — Design
 
-Status: M0, M1 and M2 implemented and checked end to end in Chrome. M3 (Threads) and M4 (Instagram) implemented; end-to-end checks pending.
+Status: M0, M1 and M2 implemented and checked end to end in Chrome. M3 (Threads), M4 (Instagram) and M5 (Facebook) implemented; end-to-end checks pending.
 
 ## 1. Overview
 
@@ -20,7 +20,7 @@ In scope:
 
 - Chromium browsers (Chrome, Edge), extension loaded unpacked in developer mode.
 - Windows for the host.
-- YouTube as the first platform module, Threads as the second, Instagram as the third.
+- YouTube as the first platform module, Threads as the second, Instagram as the third, Facebook as the fourth.
 - UI in English and Traditional Chinese, switchable, defaulting to the system language.
 
 Out of scope (for now):
@@ -118,6 +118,7 @@ extension/                  pnpm workspace root
     youtube/                @modviddl/module-youtube; depends on sdk only
     threads/                @modviddl/module-threads; depends on sdk only
     instagram/              @modviddl/module-instagram; depends on sdk only
+    facebook/               @modviddl/module-facebook; depends on sdk only
       package.json
       module.json
       src/content.ts
@@ -243,6 +244,8 @@ In-page (YouTube module): a Download button next to Share opens a panel with vid
 In-page (Threads module): a Download button at the end of each video post's action row. One click downloads every video in the post; the same button then shows progress (click to cancel), and when done opens the folder. No format panel: Threads serves one progressive MP4 per video.
 
 In-page (Instagram module): the same one-click button, placed after Share in each video post's action bar: the row of feed and post pages, or the column of the Reels viewer.
+
+In-page (Facebook module): the same one-click button, placed after Share in each video's action bar: the row under feed posts and on video pages, or the column of the Reels viewer.
 
 ### 5.6 i18n
 
@@ -466,6 +469,12 @@ Done when: a single-video post and a carousel post download from the feed and fr
 Instagram embeds the same `video_versions` data as Threads in the page it first loads, so the module downloads those direct MP4 URLs with a `fileName` (all carousel videos). Posts loaded later by scrolling or client-side navigation are not in that data and play from `blob:` URLs; for them the module passes the post page (`https://www.instagram.com/p/<code>/`) to yt-dlp's Instagram extractor with `bv*+ba/b`, which works for public posts while Instagram allows logged-out access. The action bar is found by structure: the innermost element with at least three items that each hold one SVG button and no image or link (which rules out comments), inside the post's `article` (feed) or beside the media (post page, Reels viewer). In the Reels viewer's column the button goes after the last item with a count (share) and copies its spacing. The post code comes from the timestamp link; the post page and the Reels viewer have none, so the code comes from the page URL when the post is in the middle of the screen, read at click time because the viewer changes the URL as the user scrolls.
 
 Done when: a Reel and a carousel post download from a post page logged out, and a feed post (including one loaded by scrolling) and a reel in the Reels viewer download logged in; cancel and open folder work from the button.
+
+### M5 — Facebook module
+
+Facebook embeds the video's progressive MP4 URLs (with sound) in the page it first loads: `browser_native_hd_url` / `browser_native_sd_url` (in `videoDeliveryLegacyFields`) when logged out, and a `progressive_urls` list with HD and SD entries (in `videoDeliveryResponseFragment`) when logged in. The module downloads the best of those directly with a `fileName` of the owner's name and the video ID. Videos loaded later by scrolling (the feed, the next reels) are not in that data and play from `blob:` URLs; for them the module passes `https://www.facebook.com/watch/?v=<id>` to yt-dlp's Facebook extractor with `bv*+ba/b`, which works for public videos (it has no cookies yet). The video ID comes from the player's `data-video-id`, then from a link to the video in the post, then from the page URL when the post is in the middle of the screen; feed posts only fill in their timestamp link on hover, so the attribute is the main source. Icons are CSS sprites in `<i>` elements or SVGs with localized labels, so the action bar is found by structure: the innermost element with at least three items that each hold one or two buttons with an icon and no image, link or video. The player's own controls also form such a row; they are told apart because they sit mostly over the video, while the action bar sits beside it (a feed row can overlap the video's bottom edge by a pixel or two). In a row the button goes after the last bar item (share, before the reactions summary); in the Reels viewer's column it goes after the last item with a count (share, before more).
+
+Done when: a video page and a reel download logged out, and a feed video and a reel in the Reels viewer download logged in; cancel and open folder work from the button.
 
 ### Later
 

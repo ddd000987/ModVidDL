@@ -1,0 +1,23 @@
+{
+  "id": "facebook",
+  "apiVersion": 0,
+  "nameKey": "name",
+  "hosts": [
+    "*://*.facebook.com/*"
+  ],
+  "contentScripts": [
+    {
+      "matches": [
+        "*://*.facebook.com/*"
+      ],
+      "js": [
+        "src/content.ts"
+      ],
+      "runAt": "document_idle"
+    }
+  ],
+  "backends": [
+    "yt-dlp"
+  ],
+  "settings": []
+}

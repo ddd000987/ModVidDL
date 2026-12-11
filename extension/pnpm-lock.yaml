@@ -42,6 +42,12 @@ importers:
         specifier: workspace:*
         version: link:../../packages/sdk
 
+  modules/facebook:
+    dependencies:
+      '@modviddl/sdk':
+        specifier: workspace:*
+        version: link:../../packages/sdk
+
   modules/instagram:
     dependencies:
       '@modviddl/sdk':
