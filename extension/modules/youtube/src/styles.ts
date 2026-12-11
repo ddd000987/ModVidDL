@@ -15,6 +15,10 @@ export const styles = `
     --mvd-inverse: var(--yt-spec-text-primary-inverse, #fff);
     --mvd-error: #c00;
     --mvd-shadow: 0 4px 32px rgb(0 0 0 / 10%), 0 1px 4px rgb(0 0 0 / 6%);
+    --mvd-rim: none;
+    --mvd-glow: none;
+    --mvd-spot: none;
+    --mvd-hover-layer: rgb(0 0 0 / 5%);
     color: var(--mvd-text);
     color-scheme: light;
     font: 400 14px / 20px Roboto, Arial, sans-serif;
@@ -30,6 +34,11 @@ export const styles = `
     --mvd-inverse: var(--yt-spec-text-primary-inverse, #0f0f0f);
     --mvd-error: #ff8a80;
     --mvd-shadow: 0 4px 32px rgb(0 0 0 / 50%);
+    /* Measured from YouTube's dark theme. */
+    --mvd-rim: linear-gradient(rgb(255 255 255 / 10%), transparent 75%);
+    --mvd-glow: rgb(255 255 255 / 5%);
+    --mvd-spot: radial-gradient(circle, #fff 0, rgb(255 255 255 / 50%) 50%, rgb(255 255 255 / 15%) 80%, transparent 100%);
+    --mvd-hover-layer: rgb(255 255 255 / 5%);
     color-scheme: dark;
   }
   *, *::before, *::after { box-sizing: border-box; }
@@ -47,7 +56,44 @@ export const styles = `
     stroke-linecap: round; stroke-linejoin: round; }
 
   /* The gap sits on the button, not on :host: YouTube's reset (span { margin: 0 }) overrides :host rules. */
-  .trigger { margin-inline-start: 8px; padding: 0 16px 0 10px; }
+  .trigger { margin-inline-start: 8px; }
+  /* Watch page row: a round icon-only button; the label is in aria-label and the tooltip. */
+  :host([data-layout="row"]) .trigger {
+    position: relative; overflow: hidden; width: 40px; height: 40px; padding: 0; border-radius: 50%;
+  }
+  :host([data-layout="row"]) .trigger svg { position: relative; z-index: 1; stroke-width: 2; }
+  /* Copied from YouTube's own buttons: a hairline rim lit from above, a faint glow from the top edge,
+     and a flat wash on hover. */
+  :host([data-layout="row"]) .trigger::before,
+  :host([data-layout="row"]) .trigger::after,
+  :host([data-layout="row"]) .glow {
+    content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  }
+  :host([data-layout="row"]) .trigger::before {
+    padding: .5px; background: var(--mvd-rim);
+    mask: linear-gradient(#fff 0 0) content-box exclude, linear-gradient(#fff 0 0);
+  }
+  :host([data-layout="row"]) .glow { inset: -20px 0 20px; background: var(--mvd-glow); filter: blur(10px); }
+  :host([data-layout="row"]) .trigger::after {
+    background: var(--mvd-hover-layer); opacity: 0; transition: opacity .45s cubic-bezier(.25, 1, .8, 1);
+  }
+  :host([data-layout="row"]) .spot {
+    position: absolute; left: 50%; top: 50%; width: 100px; height: 100px; border-radius: 50%;
+    transform: translate(-50%, -50%); background: var(--mvd-spot); filter: blur(32px);
+    opacity: 0; transition: opacity .3s; pointer-events: none;
+  }
+  /* YouTube uses .2, but the same layers render dimmer here; .4 matched it side by side in Chrome. */
+  :host([data-layout="row"]) .trigger:hover:not(:disabled) .spot { opacity: .4; }
+  :host([data-layout="row"]) .trigger:hover:not(:disabled),
+  :host([data-layout="row"]) .trigger[aria-expanded="true"] { background: var(--mvd-chip); }
+  :host([data-layout="row"]) .trigger:hover:not(:disabled)::after,
+  :host([data-layout="row"]) .trigger[aria-expanded="true"]::after { opacity: 1; }
+
+  .tooltip {
+    position: fixed; inset: auto; z-index: 2147483647; margin: 0; padding: 8px; border: 0; border-radius: 4px;
+    overflow: visible; color: #fff; background: rgb(96 96 96); opacity: .9; pointer-events: none;
+    font: 400 12px / 18px Roboto, Arial, sans-serif; white-space: nowrap; animation: mvd-fade .15s ease-in;
+  }
   .trigger[aria-expanded="true"] { background: var(--mvd-chip-hover); }
   /* Shorts rail: a round icon over a small label, like the like, comment and share buttons. */
   :host([data-layout="rail"]) { display: flex; justify-content: center; }
@@ -155,13 +201,14 @@ export const styles = `
   progress:indeterminate::-webkit-progress-bar { background: transparent; }
 
   @keyframes mvd-spin { to { transform: rotate(360deg); } }
+  @keyframes mvd-fade { from { opacity: 0; } }
   @keyframes mvd-flash {
     from, 30% { background: color-mix(in srgb, var(--mvd-accent) 18%, transparent); }
     to { background: transparent; }
   }
   @keyframes mvd-slide { from { background-position: -70% 0; } to { background-position: 170% 0; } }
   @media (prefers-reduced-motion: reduce) {
-    .loading::before, .submit.busy::before, progress:indeterminate { animation: none; }
+    .loading::before, .submit.busy::before, progress:indeterminate, .tooltip { animation: none; }
     progress::-webkit-progress-value { transition: none; }
   }
 `;

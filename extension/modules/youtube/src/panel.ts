@@ -13,6 +13,8 @@ type Failure = 'probe' | 'start' | 'job' | 'reveal' | 'cancel' | 'settings';
 // Stroke paths on a 24 × 24 grid, drawn with currentColor.
 const icons = {
   download: ['M12 4v11', 'M7 10l5 5 5-5', 'M5 19.5h14'],
+  // Fills the 24px box like YouTube's own watch page icons (drawn with a 2px stroke in styles.ts).
+  downloadRow: ['M12 3v13', 'M6 10l6 6 6-6', 'M4 21h16'],
   close: ['M6 6l12 12', 'M18 6L6 18'],
 } as const;
 const hostErrors = {
@@ -29,6 +31,8 @@ const hostErrors = {
 export class DownloadPanel {
   readonly host: HTMLElement;
   private readonly trigger: HTMLButtonElement;
+  // The watch page row names its icon-only button in a tooltip styled like YouTube's own.
+  private readonly tooltip?: HTMLElement;
   private readonly panel: HTMLElement;
   private readonly closeButton: HTMLButtonElement;
   private readonly subtitle: HTMLElement;
@@ -64,8 +68,30 @@ export class DownloadPanel {
     this.host.dataset.layout = layout;
     const shadow = this.host.attachShadow({ mode: 'open' });
     const style = this.element('style', styles);
-    this.trigger = this.button(this.strings.t('download'), () => this.isOpen ? this.close(true) : this.open(), 'trigger');
-    this.trigger.prepend(this.icon('download'));
+    // The Shorts rail labels its icons like YouTube's own; the watch page row shows the icon alone.
+    const label = this.strings.t('download');
+    this.trigger = this.button(layout === 'rail' ? label : '', () => this.isOpen ? this.close(true) : this.open(), 'trigger');
+    this.trigger.prepend(this.icon(layout === 'rail' ? 'download' : 'downloadRow'));
+    if (layout === 'row') {
+      this.trigger.setAttribute('aria-label', label);
+      const spot = this.element('span', undefined, 'spot');
+      this.trigger.prepend(this.element('span', undefined, 'glow'), spot);
+      // YouTube's hover light follows the pointer.
+      this.trigger.addEventListener('pointermove', event => {
+        const rect = this.trigger.getBoundingClientRect();
+        spot.style.left = `${event.clientX - rect.left}px`;
+        spot.style.top = `${event.clientY - rect.top}px`;
+      });
+      this.tooltip = this.element('div', label, 'tooltip');
+      this.tooltip.hidden = true;
+      this.tooltip.setAttribute('aria-hidden', 'true');
+      if (typeof this.tooltip.showPopover === 'function') this.tooltip.setAttribute('popover', 'manual');
+      this.trigger.addEventListener('pointerenter', this.showTooltip);
+      this.trigger.addEventListener('pointerleave', this.hideTooltip);
+      this.trigger.addEventListener('focus', () => { if (this.trigger.matches(':focus-visible')) this.showTooltip(); });
+      this.trigger.addEventListener('blur', this.hideTooltip);
+      this.trigger.addEventListener('click', this.hideTooltip);
+    }
     this.trigger.setAttribute('aria-expanded', 'false');
     this.trigger.setAttribute('aria-controls', 'download-panel');
     this.trigger.setAttribute('aria-haspopup', 'dialog');
@@ -124,6 +150,7 @@ export class DownloadPanel {
     this.jobList = this.element('ul', undefined, 'jobs');
     this.panel.append(header, this.notice, this.form, this.jobList);
     shadow.append(style, this.trigger, this.panel);
+    if (this.tooltip) shadow.append(this.tooltip);
   }
 
   private get isOpen(): boolean { return !this.panel.hidden; }
@@ -138,6 +165,7 @@ export class DownloadPanel {
 
   dispose(): void {
     this.disposed = true;
+    this.hideTooltip();
     this.close();
     this.host.remove();
   }
@@ -179,6 +207,32 @@ export class DownloadPanel {
     this.page.removeEventListener('scroll', this.position, true);
     if (restoreFocus) this.trigger.focus();
   }
+
+  // Centred 16px above the button like YouTube's tooltips, or below it when there is no room above.
+  private readonly showTooltip = () => {
+    const tooltip = this.tooltip;
+    if (!tooltip || this.isOpen || !this.host.isConnected) return;
+    tooltip.hidden = false;
+    if (tooltip.hasAttribute('popover')) {
+      try { tooltip.showPopover(); }
+      catch { tooltip.removeAttribute('popover'); }
+    }
+    const rect = this.trigger.getBoundingClientRect();
+    const box = tooltip.getBoundingClientRect();
+    const gap = 16;
+    const padding = 8;
+    const top = rect.top - gap - box.height;
+    tooltip.style.top = `${top >= padding ? top : rect.bottom + gap}px`;
+    const left = rect.left + rect.width / 2 - box.width / 2;
+    tooltip.style.left = `${Math.max(padding, Math.min(left, this.page.innerWidth - box.width - padding))}px`;
+  };
+
+  private readonly hideTooltip = () => {
+    const tooltip = this.tooltip;
+    if (!tooltip || tooltip.hidden) return;
+    if (tooltip.isConnected && tooltip.hasAttribute('popover')) tooltip.hidePopover();
+    tooltip.hidden = true;
+  };
 
   private readonly outside = (event: MouseEvent) => {
     if (!event.composedPath().includes(this.host)) this.close();
