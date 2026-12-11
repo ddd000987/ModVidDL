@@ -1,6 +1,6 @@
 # ModVidDL — Design
 
-Status: M0, M1 and M2 implemented and checked end to end in Chrome. M3 (Threads), M4 (Instagram), M5 (Facebook), M6 (X) and M7 (Reddit) implemented; end-to-end checks pending.
+Status: M0, M1 and M2 implemented and checked end to end in Chrome. M3 (Threads), M4 (Instagram), M5 (Facebook), M6 (X), M7 (Reddit) and M8 (Hanime1) implemented; end-to-end checks pending.
 
 ## 1. Overview
 
@@ -20,7 +20,7 @@ In scope:
 
 - Chromium browsers (Chrome, Edge), extension loaded unpacked in developer mode.
 - Windows for the host.
-- YouTube as the first platform module, Threads as the second, Instagram as the third, Facebook as the fourth, X as the fifth, Reddit as the sixth.
+- YouTube as the first platform module, Threads as the second, Instagram as the third, Facebook as the fourth, X as the fifth, Reddit as the sixth, Hanime1 as the seventh.
 - UI in English and Traditional Chinese, switchable, defaulting to the system language.
 
 Out of scope (for now):
@@ -121,6 +121,7 @@ extension/                  pnpm workspace root
     facebook/               @modviddl/module-facebook; depends on sdk only
     x/                      @modviddl/module-x; depends on sdk only
     reddit/                 @modviddl/module-reddit; depends on sdk only
+    hanime1/                @modviddl/module-hanime1; depends on sdk only
       package.json
       module.json
       src/content.ts
@@ -252,6 +253,8 @@ In-page (Facebook module): the same one-click button, placed after Share in each
 In-page (X module): a download button in each video player's control bar, after the settings button; clicking it opens a menu of the qualities that video has. GIFs have one quality, so they keep a one-click button: before Share in the action bar of a post with a single GIF, or in the top corner of the GIF otherwise.
 
 In-page (Reddit module): on new Reddit, a small round button in the top corner of each Reddit-hosted video; on old Reddit, a download icon in the link list under the post, after share.
+
+In-page (Hanime1 module): a download button in the player's control bar, before picture-in-picture, that opens a menu of the qualities the video offers.
 
 ### 5.6 i18n
 
@@ -497,6 +500,12 @@ Done when: a single-video post, a multi-video post and a quoted video download f
 Reddit serves its own videos from v.redd.it as DASH with separate video and audio streams (some videos have no audio), and a post holds at most one video, so the module downloads with `bv*+ba/b`. yt-dlp's Reddit extractor reads the post's `.json`, which Reddit refuses without signing in ("Account authentication is required"), so the module passes the v.redd.it playlist straight to yt-dlp instead: the player's `src` as is (it may carry an access token), else the post's `content-href` or old Reddit's `data-url` turned into `https://v.redd.it/<video>/HLSPlaylist.m3u8`. Only when the page shows none (a crosspost, for example) does it fall back to `https://www.reddit.com/comments/<id>/`, which needs cookies. The job has a `fileName` of the post title (cut to 120 characters) and the post ID, or the subreddit and the ID when the title is missing; no `playlistItem` is needed. New Reddit renders each post as a `shreddit-post` whose attributes carry the permalink, the `t3_` fullname, the title and the subreddit, with the media slotted in its light DOM; a video is a `shreddit-player` or `shreddit-player-2` inside it, so ads (`shreddit-ad-post`) and players outside a post are skipped. The post's action bar lives in its shadow root, so the button is an overlay in the top corner of the player's wrapper, which gets `position: relative` when it is static. Old Reddit renders each post as a `.thing.link` with `data-fullname`, `data-permalink`, `data-subreddit` and `data-domain`; posts whose domain or URL is `v.redd.it` get a list item after share in the post's `ul.flat-list.buttons` (a list item cannot host a shadow root, so it wraps the button's host). Link posts to other sites (YouTube, Streamable and so on) are not handled yet. Buttons stop pointer and click events so Reddit does not open the post. NSFW, quarantined and private content needs signing in to Reddit and fails until cookies are supported. The markup was written from Reddit's known structure; neither automated browser could open Reddit, so the end-to-end check is manual.
 
 Done when: a video downloads with sound from the home feed, a subreddit and a post page on both new and old Reddit; cancel and open folder work from the button.
+
+### M8 — Hanime1 module
+
+yt-dlp has no Hanime1 extractor and the site sits behind Cloudflare, so the module does not pass the watch page to yt-dlp. A watch page (`https://hanime1.me/watch?v=<number>`) plays one video in a `video#player` that Plyr wraps in a `.plyr` element; the video has one `source` per quality (`size="1080"`, `720`, `480`), each a progressive MP4 with sound on `vdownload.hembed.com`. Each URL carries a signed `secure` token that expires, so the module reads the sources when a download starts, keeps the HTTPS ones with their height (the `size` attribute, or the `-<height>p.mp4` in the path when `size` is missing), and passes the chosen file to yt-dlp's generic extractor with the format `b`. Clicking the button opens a menu (`role="menu"`; arrow keys move, Escape and clicks outside close it) that lists every source and downloads only the one chosen. The module's `quality` setting (best, 1080, 720, 480 or 360; default best) picks the highest source at or below it, or the lowest when every source is higher; the menu marks that one as the default and focuses it, so Enter downloads it. While a download runs the button shows progress and cancels it; once done, the menu adds "Open folder" above the qualities. The CDN answers without a referrer or cookies, so the host needs no extra headers. The job's `fileName` is the title from `#shareBtn-title` (or `og:title` without the site suffix), cut to 120 characters, the video number and the height, such as `Title [409710] 1080p`, so different qualities of one video do not overwrite each other. The button sits in Plyr's `.plyr__controls` bar before the picture-in-picture button (or full screen when that is missing), takes its size, colors and hover from Plyr's CSS custom properties, which reach into the shadow root, and opens the menu upwards; the `.plyr` wrapper clips its overflow, so the menu stays inside the player. The bar hides while the video plays, and the button with it. Until Plyr has built the bar, the button is an overlay in the top corner of the `.plyr` wrapper (or the video's parent) and moves into the bar once it appears. The overlay stops pointer, click and key events so Plyr does not toggle playback. The content script only runs on watch pages. The structure was read from a live watch page.
+
+Done when: a watch page video downloads with sound at any quality chosen from the control bar menu; cancel works from the button and open folder from the menu.
 
 ### Later
 

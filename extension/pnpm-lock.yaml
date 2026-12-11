@@ -48,6 +48,12 @@ importers:
         specifier: workspace:*
         version: link:../../packages/sdk
 
+  modules/hanime1:
+    dependencies:
+      '@modviddl/sdk':
+        specifier: workspace:*
+        version: link:../../packages/sdk
+
   modules/instagram:
     dependencies:
       '@modviddl/sdk':

@@ -1,0 +1,52 @@
+{
+  "id": "hanime1",
+  "apiVersion": 0,
+  "nameKey": "name",
+  "hosts": [
+    "*://hanime1.me/*"
+  ],
+  "contentScripts": [
+    {
+      "matches": [
+        "*://hanime1.me/watch*"
+      ],
+      "js": [
+        "src/content.ts"
+      ],
+      "runAt": "document_idle"
+    }
+  ],
+  "backends": [
+    "yt-dlp"
+  ],
+  "settings": [
+    {
+      "key": "quality",
+      "type": "select",
+      "default": "best",
+      "labelKey": "settings.quality",
+      "options": [
+        {
+          "value": "best",
+          "labelKey": "quality.best"
+        },
+        {
+          "value": "1080",
+          "labelKey": "quality.1080"
+        },
+        {
+          "value": "720",
+          "labelKey": "quality.720"
+        },
+        {
+          "value": "480",
+          "labelKey": "quality.480"
+        },
+        {
+          "value": "360",
+          "labelKey": "quality.360"
+        }
+      ]
+    }
+  ]
+}
