@@ -85,11 +85,22 @@ export class JobStore {
   }
 
   async revealForModule(id: string, moduleId: string, tabId: number): Promise<Record<string, never>> {
+    await this.ownedJob(id, moduleId, tabId);
+    return this.reveal(id);
+  }
+
+  async cancelForModule(id: string, moduleId: string, tabId: number): Promise<Job> {
+    await this.ownedJob(id, moduleId, tabId);
+    return this.cancel(id);
+  }
+
+  // A content script may act only on jobs its own module started from its own tab.
+  private async ownedJob(id: string, moduleId: string, tabId: number): Promise<Job> {
     const job = this.jobs.get(id) ?? (await this.refresh()).find(item => item.id === id);
     if (!job || job.meta.moduleId !== moduleId || job.meta.tabId !== tabId) {
       throw new HostClientError('not_found', 'Unknown job for this module and tab.');
     }
-    return this.reveal(id);
+    return job;
   }
 
   async clearFinished(): Promise<{ removed: string[] }> {

@@ -18,7 +18,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-test('the worker selects declared backends, adds tab metadata, and scopes reveal to the owning module and tab', async () => {
+test('the worker selects declared backends, adds tab metadata, and scopes reveal and cancel to the owning module and tab', async () => {
   vi.useFakeTimers();
   let receive: (message: unknown) => void = () => {};
   let listener: Listener | undefined;
@@ -31,6 +31,10 @@ test('the worker selects declared backends, adds tab metadata, and scopes reveal
       case 'job.list': return { jobs: [] };
       case 'probe': return probe;
       case 'job.reveal': return {};
+      case 'job.cancel': return { job: {
+        backend: 'second', url, format: 'best', options: {}, meta: { moduleId: 'example', tabId: 42 },
+        id: 'job-1', state: 'cancelled', createdAt: '2026-12-10T00:00:00Z', updatedAt: '2026-12-10T00:00:01Z',
+      } };
       case 'job.start': return { job: {
         ...message.params, id: 'job-1', state: 'queued',
         createdAt: '2026-12-10T00:00:00Z', updatedAt: '2026-12-10T00:00:00Z',
@@ -61,6 +65,7 @@ test('the worker selects declared backends, adds tab metadata, and scopes reveal
     storage: { local: { get: async () => ({ 'modules.example.enabled': true }) } },
     scripting: { getRegisteredContentScripts: async () => [] },
     action: { setBadgeText: async () => {} },
+    tabs: { sendMessage: async () => {} },
     notifications: { onClicked: { addListener() {} } },
   });
 
@@ -96,6 +101,17 @@ test('the worker selects declared backends, adds tab metadata, and scopes reveal
   expect(sent.some(message => message.type === 'job.reveal')).toBe(false);
   await expect(request(reveal)).resolves.toEqual({ ok: true, result: {} });
   expect(sent.find(message => message.type === 'job.reveal')?.params).toEqual({ id: 'job-1' });
+
+  const cancel: ExtensionRequest = { kind: 'module.cancel', data: { moduleId: 'example', id: 'job-1' } };
+  await expect(request(cancel, { ...sender, tab: { ...sender.tab, id: 99 } }))
+    .resolves.toMatchObject({ ok: false, error: { code: 'not_found' } });
+  await expect(request({ kind: 'module.cancel', data: { moduleId: 'other', id: 'job-1' } }))
+    .resolves.toMatchObject({ ok: false, error: { code: 'not_found' } });
+  await expect(request(cancel, { ...sender, url: 'chrome-extension://example/popup.html' }))
+    .resolves.toMatchObject({ ok: false, error: { code: 'bad_request' } });
+  expect(sent.some(message => message.type === 'job.cancel')).toBe(false);
+  await expect(request(cancel)).resolves.toMatchObject({ ok: true, result: { id: 'job-1', state: 'cancelled' } });
+  expect(sent.find(message => message.type === 'job.cancel')?.params).toEqual({ id: 'job-1' });
   await expect(request({ kind: 'module.openSettings', data: { moduleId: 'example' } })).resolves.toMatchObject({ ok: true });
   expect(openOptionsPage).toHaveBeenCalledOnce();
 });

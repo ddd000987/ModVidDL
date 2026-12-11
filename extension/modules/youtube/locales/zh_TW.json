@@ -33,6 +33,7 @@
   "job.done": "下載完成",
   "job.cancelled": "下載已取消",
   "openFolder": "開啟資料夾",
+  "cancel": "取消",
   "openSettings": "開啟設定",
   "error.host_not_installed": "請安裝 ModVidDL 主機程式後再下載影片。",
   "error.protocol_mismatch": "請更新 ModVidDL 主機程式或擴充功能後繼續。",
@@ -46,5 +47,6 @@
   "error.start": "無法開始下載。",
   "error.job": "下載失敗。",
   "error.reveal": "無法開啟下載資料夾。",
+  "error.cancel": "無法取消下載。",
   "error.settings": "無法開啟 ModVidDL 設定。"
 }

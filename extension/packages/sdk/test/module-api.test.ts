@@ -96,17 +96,21 @@ test('isolates synchronous listener installation and cleanup errors', () => {
   });
 });
 
-test('reveals jobs, opens settings, and loads the module namespace', async () => {
+test('reveals and cancels jobs, opens settings, and loads the module namespace', async () => {
   const { api, sendMessage } = setup();
   const strings = { language: 'zh-TW', messages: { download: '下載' } };
+  const cancelled = { ...job, state: 'cancelled' };
   sendMessage.mockResolvedValueOnce({ ok: true, result: {} })
+    .mockResolvedValueOnce({ ok: true, result: cancelled })
     .mockResolvedValueOnce({ ok: true })
     .mockResolvedValueOnce({ ok: true, result: strings });
   await expect(api.reveal(job.id)).resolves.toEqual({});
+  await expect(api.cancel(job.id)).resolves.toEqual(cancelled);
   await expect(api.openSettings()).resolves.toBeUndefined();
   await expect(api.getTranslations()).resolves.toEqual(strings);
   expect(sendMessage.mock.calls.map(([message]) => message)).toEqual([
     { kind: 'module.reveal', data: { moduleId, id: job.id } },
+    { kind: 'module.cancel', data: { moduleId, id: job.id } },
     { kind: 'module.openSettings', data: { moduleId } },
     { kind: 'module.translations', data: { moduleId } },
   ]);

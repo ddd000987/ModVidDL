@@ -25,6 +25,7 @@ export interface ExtensionMethods {
   'module.probe': [BackendSelection & { moduleId: string; url: string }, HostMethods['probe'][1]];
   'module.download': [BackendSelection & { moduleId: string; url: string; format: string; options?: JobOptions }, Job];
   'module.reveal': [{ moduleId: string; id: string }, HostMethods['job.reveal'][1]];
+  'module.cancel': [{ moduleId: string; id: string }, Job];
   'module.openSettings': [{ moduleId: string }, undefined];
   'module.translate': [{ moduleId: string; key: string; params?: Substitutions }, string];
   'module.translations': [{ moduleId: string }, ModuleTranslations];

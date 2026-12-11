@@ -79,6 +79,7 @@ function setup(url = watchUrl, isFrame = false) {
     probe: vi.fn<YouTubeApi['probe']>(async () => probe),
     startDownload: vi.fn<YouTubeApi['startDownload']>(async () => job()),
     reveal: vi.fn<YouTubeApi['reveal']>(async () => ({})),
+    cancel: vi.fn<YouTubeApi['cancel']>(async id => job({ id, state: 'cancelled', updatedAt: '2026-12-10T00:00:09Z' })),
     openSettings: vi.fn<YouTubeApi['openSettings']>(async () => undefined),
     onJobUpdate: vi.fn<YouTubeApi['onJobUpdate']>(callback => { update = callback; return vi.fn(); }),
     onDisabled: vi.fn<YouTubeApi['onDisabled']>(callback => { disabled = callback; return vi.fn(); }),
@@ -266,6 +267,70 @@ test('starts video and audio jobs with the selected options and shows updates an
   submit(shadow);
   expect(api.startDownload).toHaveBeenLastCalledWith(watchUrl, 'ba/b', { audioOnly: 'mp3' }, expect.anything());
   await vi.waitFor(() => expect(shadow.querySelectorAll('.job')).toHaveLength(2));
+});
+
+test('shows the starting state on the button, then scrolls to and flashes the new download', async () => {
+  const { api } = setup();
+  watchAnchor();
+  const shadow = await shadowRoot();
+  click(shadow, trigger);
+  await vi.waitFor(() => expect(shadow.querySelector('input:checked')).toHaveProperty('value', '1080'));
+  let resolve: (value: Job) => void = () => {};
+  api.startDownload.mockReturnValueOnce(new Promise(done => { resolve = done; }));
+  const panelElement = shadow.querySelector<HTMLElement>(panel)!;
+  const scrollTo = vi.fn();
+  panelElement.scrollTo = scrollTo;
+  vi.spyOn(HTMLElement.prototype, 'offsetTop', 'get').mockReturnValue(400);
+  vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(60);
+  Object.defineProperty(panelElement, 'clientHeight', { configurable: true, value: 300 });
+
+  submit(shadow);
+  const button = shadow.querySelector<HTMLButtonElement>('.submit')!;
+  expect(button.disabled).toBe(true);
+  expect(button.classList.contains('busy')).toBe(true);
+  expect(button.textContent).toBe('Starting download…');
+  expect(shadow.querySelector('.notice')?.textContent).toBe('');
+
+  resolve(job());
+  await vi.waitFor(() => expect(shadow.querySelector('.job')?.classList.contains('new')).toBe(true));
+  expect(scrollTo).toHaveBeenCalledWith({ top: 168, behavior: 'smooth' });
+  expect(button.disabled).toBe(false);
+  expect(button.classList.contains('busy')).toBe(false);
+  expect(button.textContent).toBe('Download');
+});
+
+test('cancels an active download from its row and reports a failed cancel', async () => {
+  const { api, emit } = setup();
+  watchAnchor();
+  const shadow = await shadowRoot();
+  click(shadow, trigger);
+  await vi.waitFor(() => expect(shadow.querySelector('input:checked')).not.toBeNull());
+  submit(shadow);
+  await vi.waitFor(() => expect(shadow.querySelector('.job')?.textContent).toContain('Queued'));
+  const cancelButton = () => shadow.querySelector<HTMLButtonElement>('.job button');
+
+  api.cancel.mockImplementationOnce(async (_id, options) => {
+    options?.onError?.({ code: 'not_found', message: 'Unknown job' });
+    return undefined;
+  });
+  cancelButton()!.click();
+  await vi.waitFor(() => expect(shadow.querySelector('.notice')?.textContent).toBe('Could not cancel the download.'));
+  expect(cancelButton()?.disabled).toBe(false);
+
+  let finish: (value: Job) => void = () => {};
+  api.cancel.mockReturnValueOnce(new Promise(done => { finish = done; }));
+  cancelButton()!.click();
+  expect(api.cancel).toHaveBeenLastCalledWith('job-1', expect.anything());
+  expect(cancelButton()?.disabled).toBe(true);
+  // A progress update while the request is in flight must not re-enable the button.
+  emit(job({ state: 'running', progress: { phase: 'download', percent: 10 }, updatedAt: '2026-12-10T00:00:05Z' }));
+  expect(cancelButton()?.disabled).toBe(true);
+  cancelButton()!.click();
+  expect(api.cancel).toHaveBeenCalledTimes(2);
+
+  finish(job({ state: 'cancelled', updatedAt: '2026-12-10T00:00:09Z' }));
+  await vi.waitFor(() => expect(shadow.querySelector('.job')?.textContent).toContain('Download cancelled'));
+  expect(cancelButton()).toBeNull();
 });
 
 test('shows localized setup errors and routes the Settings action', async () => {

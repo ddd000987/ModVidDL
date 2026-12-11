@@ -56,6 +56,10 @@ export function createModuleApi(moduleId: string, runtime: ModuleRuntime = chrom
     reveal(id: string, options?: ModuleCallOptions) {
       return call({ kind: 'module.reveal', data: { moduleId, id } }, options);
     },
+    /** Cancels a queued or running job that this module started from this tab. */
+    cancel(id: string, options?: ModuleCallOptions) {
+      return call({ kind: 'module.cancel', data: { moduleId, id } }, options);
+    },
     openSettings(options?: ModuleCallOptions) {
       return call({ kind: 'module.openSettings', data: { moduleId } }, options);
     },

@@ -194,6 +194,7 @@ SDK surface available to content scripts (draft):
 | `probe(url)` | Ask the backend for available formats |
 | `startDownload(url, formatId, options)` | Start a job, returns job id |
 | `onJobUpdate(cb)` | Progress / done / error events for jobs started from this tab |
+| `reveal(jobId)` / `cancel(jobId)` | Open the folder of, or cancel, a job this module started from this tab; the core refuses any other job |
 | `getSettings()` | This module's settings |
 | `t(key)` | Localized string from this module's namespace |
 
@@ -444,7 +445,7 @@ Done when:
 
 ### M2 — YouTube module
 
-In-page Download button (handles YouTube's in-page navigation), format panel, audio-only, subtitles option, notifications, reveal file.
+In-page Download button (handles YouTube's in-page navigation), format panel, audio-only, subtitles option, notifications, reveal file, cancel from the panel.
 
 Done when: a 10-minute 1080p video and an audio-only MP3 download correctly from a watch page; the module can be disabled and re-enabled without reloading tabs.
 

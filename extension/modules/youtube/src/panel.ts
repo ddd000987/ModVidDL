@@ -5,11 +5,11 @@ import type { Strings } from './strings';
 import { styles } from './styles';
 
 export type PanelApi = Pick<ReturnType<typeof createModuleApi>, 'probe' | 'startDownload'
-  | 'getSettings' | 'reveal' | 'openSettings'>;
+  | 'getSettings' | 'reveal' | 'cancel' | 'openSettings'>;
 /** `row`: a pill beside the watch page buttons. `rail`: an icon over a label in the vertical Shorts rail. */
 export type PanelLayout = 'row' | 'rail';
 type Choice = { selector: string; audioOnly?: JobOptions['audioOnly'] };
-type Failure = 'probe' | 'start' | 'job' | 'reveal' | 'settings';
+type Failure = 'probe' | 'start' | 'job' | 'reveal' | 'cancel' | 'settings';
 // Stroke paths on a 24 × 24 grid, drawn with currentColor.
 const icons = {
   download: ['M12 4v11', 'M7 10l5 5 5-5', 'M5 19.5h14'],
@@ -46,6 +46,8 @@ export class DownloadPanel {
   // depends on how the page or a DOM implementation groups radio buttons.
   private selectedValue?: string;
   private readonly jobs = new Map<string, { job: Job; row: HTMLElement }>();
+  // Jobs whose cancel request is in flight; rows are rebuilt on every progress update.
+  private readonly cancelling = new Set<string>();
   private probeVersion = 0;
   private starting = false;
   private disposed = false;
@@ -299,18 +301,59 @@ export class DownloadPanel {
       options.subtitles = [this.language.value];
       options.embedSubtitles = this.embed.checked;
     }
-    this.starting = this.submit.disabled = true;
-    this.message(this.strings.t('starting'), 'loading');
+    this.setStarting(true);
     let error: ErrorInfo | undefined;
     const job = await this.api.startDownload(this.url, choice.selector, options, { onError: value => { error = value; } });
     if (this.disposed) return;
-    this.starting = this.submit.disabled = false;
+    this.setStarting(false);
     if (job && !this.jobs.has(job.id)) this.showJob(job);
     if (version === this.probeVersion) {
       if (job) this.message('');
       else this.failure('start', error);
     }
     this.position();
+    const row = job && this.jobs.get(job.id)?.row;
+    if (row && this.isOpen) this.highlight(row);
+  }
+
+  // The starting state shows on the button that was just pressed, where the user is looking.
+  private setStarting(starting: boolean): void {
+    this.starting = this.submit.disabled = starting;
+    this.submit.classList.toggle('busy', starting);
+    this.submit.toggleAttribute('aria-busy', starting);
+    this.submit.textContent = this.strings.t(starting ? 'starting' : 'download');
+  }
+
+  // Scrolls the new download into view at the bottom of the panel and flashes it once, so starting a
+  // download never looks like nothing happened.
+  private highlight(row: HTMLElement): void {
+    row.classList.remove('new');
+    void row.offsetWidth;
+    row.classList.add('new');
+    row.addEventListener('animationend', () => row.classList.remove('new'), { once: true });
+    const bottom = row.offsetTop + row.offsetHeight + 8;
+    if (bottom <= this.panel.scrollTop + this.panel.clientHeight) return;
+    const reduced = this.page.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    this.panel.scrollTo({ top: bottom - this.panel.clientHeight, behavior: reduced ? 'auto' : 'smooth' });
+  }
+
+  private async cancel(id: string): Promise<void> {
+    if (this.cancelling.has(id)) return;
+    this.cancelling.add(id);
+    const current = this.jobs.get(id);
+    if (current) this.showJob(current.job);
+    let error: ErrorInfo | undefined;
+    const job = await this.api.cancel(id, { onError: value => { error = value; } });
+    if (this.disposed) return;
+    if (job) {
+      this.updateJob(job);
+      if (!this.form.hidden) this.message('');
+      return;
+    }
+    this.cancelling.delete(id);
+    const latest = this.jobs.get(id);
+    if (latest) this.showJob(latest.job);
+    this.failure('cancel', error);
   }
 
   private showJob(job: Job): void {
@@ -337,6 +380,11 @@ export class DownloadPanel {
       if (progress?.etaSec !== undefined) details.push(this.strings.t('eta', { time: formatEta(progress.etaSec, locale) }));
       if (details.length) row.append(this.element('p', details.join(' · ')));
     }
+    if (job.state === 'queued' || job.state === 'running') {
+      const cancel = this.button(this.strings.t('cancel'), () => void this.cancel(job.id), 'secondary');
+      cancel.disabled = this.cancelling.has(job.id);
+      row.append(cancel);
+    } else this.cancelling.delete(job.id);
     if (job.state === 'done') row.append(this.button(this.strings.t('openFolder'), () => {
       void this.api.reveal(job.id, { onError: error => this.failure('reveal', error) });
     }, 'secondary'));

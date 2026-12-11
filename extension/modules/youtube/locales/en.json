@@ -33,6 +33,7 @@
   "job.done": "Download complete",
   "job.cancelled": "Download cancelled",
   "openFolder": "Open folder",
+  "cancel": "Cancel",
   "openSettings": "Open settings",
   "error.host_not_installed": "Install the ModVidDL host to download videos.",
   "error.protocol_mismatch": "Update the ModVidDL host or extension to continue.",
@@ -46,5 +47,6 @@
   "error.start": "Could not start the download.",
   "error.job": "The download failed.",
   "error.reveal": "Could not open the download folder.",
+  "error.cancel": "Could not cancel the download.",
   "error.settings": "Could not open ModVidDL settings."
 }

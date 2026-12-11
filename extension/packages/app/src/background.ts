@@ -96,6 +96,10 @@ const routes: Routes = {
     modules.definition(moduleId);
     return jobs.revealForModule(id, moduleId, requiredTab(sender).id);
   },
+  'module.cancel': ({ id, moduleId }, sender) => {
+    modules.definition(moduleId);
+    return jobs.cancelForModule(id, moduleId, requiredTab(sender).id);
+  },
   'module.openSettings': async ({ moduleId }) => {
     modules.definition(moduleId);
     await chrome.runtime.openOptionsPage();
@@ -119,7 +123,7 @@ const routes: Routes = {
 
 const contentRoutes = new Set<ExtensionMethod>([
   'module.settings', 'module.translate', 'module.probe', 'module.download', 'module.error',
-  'module.reveal', 'module.openSettings', 'module.translations',
+  'module.reveal', 'module.cancel', 'module.openSettings', 'module.translations',
 ]);
 chrome.runtime.onMessage.addListener((message: unknown, sender, respond: (reply: ExtensionReply<unknown>) => void) => {
   if (!isObject(message) || typeof message.kind !== 'string' || !Object.hasOwn(routes, message.kind)) return;

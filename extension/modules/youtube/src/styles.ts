@@ -121,6 +121,11 @@ export const styles = `
   .actions { position: sticky; bottom: 0; padding: 8px 16px 16px; background: var(--mvd-surface); }
   .submit { width: 100%; background: var(--mvd-text); color: var(--mvd-inverse); }
   .submit:hover:not(:disabled) { background: var(--mvd-text); opacity: .85; }
+  .submit.busy { opacity: .85; cursor: progress; }
+  .submit.busy::before {
+    content: ""; flex: none; width: 16px; height: 16px; border-radius: 50%;
+    border: 2px solid currentColor; border-top-color: transparent; animation: mvd-spin .8s linear infinite;
+  }
 
   .secondary { height: 32px; padding: 0 12px; font-size: 13px; }
   .error { color: var(--mvd-error); }
@@ -129,6 +134,7 @@ export const styles = `
   .jobs:not(:empty) { padding: 4px 0 8px; box-shadow: inset 0 1px var(--mvd-line); }
   .job { display: grid; justify-items: start; gap: 4px; padding: 8px 16px; }
   .job > * { max-width: 100%; }
+  .job.new { animation: mvd-flash 1.6s ease-out; }
   .job strong {
     font-weight: 500; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
     overflow: hidden; overflow-wrap: anywhere;
@@ -149,9 +155,13 @@ export const styles = `
   progress:indeterminate::-webkit-progress-bar { background: transparent; }
 
   @keyframes mvd-spin { to { transform: rotate(360deg); } }
+  @keyframes mvd-flash {
+    from, 30% { background: color-mix(in srgb, var(--mvd-accent) 18%, transparent); }
+    to { background: transparent; }
+  }
   @keyframes mvd-slide { from { background-position: -70% 0; } to { background-position: 170% 0; } }
   @media (prefers-reduced-motion: reduce) {
-    .loading::before, progress:indeterminate { animation: none; }
+    .loading::before, .submit.busy::before, progress:indeterminate { animation: none; }
     progress::-webkit-progress-value { transition: none; }
   }
 `;
