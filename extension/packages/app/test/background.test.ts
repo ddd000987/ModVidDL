@@ -6,7 +6,10 @@ const sender = { url, tab: { id: 42, title: 'Example page' } };
 type Listener = (message: ExtensionRequest, source: typeof sender, reply: (result: ExtensionReply<unknown>) => void) => void;
 
 vi.mock('../src/generated/registry', () => ({
-  registry: { example: { nameKey: 'name', hosts: [], contentScripts: [], backends: ['first', 'second'], settings: [] } },
+  registry: {
+    example: { nameKey: 'name', hosts: [], contentScripts: [], backends: ['first', 'second'], settings: [] },
+    other: { nameKey: 'name', hosts: [], contentScripts: [], backends: [], settings: [] },
+  },
   locales: {},
 }));
 
@@ -15,17 +18,19 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-test('the worker defaults to the first backend, rejects undeclared choices, and adds tab metadata', async () => {
+test('the worker selects declared backends, adds tab metadata, and scopes reveal to the owning module and tab', async () => {
   vi.useFakeTimers();
   let receive: (message: unknown) => void = () => {};
   let listener: Listener | undefined;
   const sent: Request[] = [];
+  const openOptionsPage = vi.fn(async () => {});
   const probe = { title: 'Example video', formats: [], subtitles: [] };
   function respond(message: Request): unknown {
     switch (message.type) {
       case 'hello': return { hostVersion: '1.0.0', protocolVersion: 0, os: 'windows', components: [], backends: [] };
       case 'job.list': return { jobs: [] };
       case 'probe': return probe;
+      case 'job.reveal': return {};
       case 'job.start': return { job: {
         ...message.params, id: 'job-1', state: 'queued',
         createdAt: '2026-12-10T00:00:00Z', updatedAt: '2026-12-10T00:00:00Z',
@@ -37,6 +42,7 @@ test('the worker defaults to the first backend, rejects undeclared choices, and 
   vi.stubGlobal('chrome', {
     runtime: {
       getURL: (path: string) => 'chrome-extension://example/' + path,
+      openOptionsPage,
       onInstalled: { addListener() {} }, onStartup: { addListener() {} },
       onMessage: { addListener(fn: Listener) { listener = fn; } },
       sendMessage: async () => {},
@@ -59,9 +65,9 @@ test('the worker defaults to the first backend, rejects undeclared choices, and 
   });
 
   await import('../src/background');
-  const request = (message: ExtensionRequest) => new Promise<ExtensionReply<unknown>>(resolve => {
+  const request = (message: ExtensionRequest, source = sender) => new Promise<ExtensionReply<unknown>>(resolve => {
     if (!listener) throw new Error('Worker did not register a message listener');
-    listener(message, sender, resolve);
+    listener(message, source, resolve);
   });
 
   await expect(request({ kind: 'module.probe', data: { moduleId: 'example', url } }))
@@ -81,4 +87,15 @@ test('the worker defaults to the first backend, rejects undeclared choices, and 
     ok: true, result: { id: 'job-1', state: 'queued', ...hostParams },
   });
   expect(sent.find(message => message.type === 'job.start')?.params).toEqual(hostParams);
+
+  const reveal: ExtensionRequest = { kind: 'module.reveal', data: { moduleId: 'example', id: 'job-1' } };
+  await expect(request(reveal, { ...sender, tab: { ...sender.tab, id: 99 } }))
+    .resolves.toMatchObject({ ok: false, error: { code: 'not_found' } });
+  await expect(request({ kind: 'module.reveal', data: { moduleId: 'other', id: 'job-1' } }))
+    .resolves.toMatchObject({ ok: false, error: { code: 'not_found' } });
+  expect(sent.some(message => message.type === 'job.reveal')).toBe(false);
+  await expect(request(reveal)).resolves.toEqual({ ok: true, result: {} });
+  expect(sent.find(message => message.type === 'job.reveal')?.params).toEqual({ id: 'job-1' });
+  await expect(request({ kind: 'module.openSettings', data: { moduleId: 'example' } })).resolves.toMatchObject({ ok: true });
+  expect(openOptionsPage).toHaveBeenCalledOnce();
 });

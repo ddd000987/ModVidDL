@@ -30,8 +30,14 @@ module.exports = {
     {
       name: 'modules-use-only-sdk',
       severity: 'error',
-      from: { path: '^(modules/[^/]+)/' },
+      from: { path: '^(modules/[^/]+)/', pathNot: '^modules/[^/]+/test/' },
       to: { pathNot: ['^$1/', ...sdk] },
+    },
+    {
+      name: 'module-tests-use-only-sdk-and-vitest',
+      severity: 'error',
+      from: { path: '^(modules/[^/]+)/test/' },
+      to: { pathNot: ['^$1/', ...sdk, '(^|/)node_modules/vitest(/|$)'] },
     },
     {
       name: 'no-module-imports',

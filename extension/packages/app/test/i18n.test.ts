@@ -60,6 +60,16 @@ test('interpolates named placeholders including zero', () => {
     .toBe('Connected to host 0.1.0 (protocol 0).');
 });
 
+test('preloads only a module namespace with localized messages and English fallbacks', () => {
+  const i18n = new I18n('zh_TW', 'en-US', {
+    en: { 'youtube.download': 'Download', 'youtube.close': 'Close', 'other.name': 'Other' },
+    zh_TW: { 'youtube.download': '下載' },
+  });
+  expect(i18n.moduleTranslations('youtube')).toEqual({
+    language: 'zh-TW', messages: { download: '下載', close: 'Close' },
+  });
+});
+
 const localeDirectories = ['../../../packages/', '../../../modules/'].flatMap(path => {
   const root = new URL(path, import.meta.url);
   return readdirSync(root, { withFileTypes: true }).filter(entry => entry.isDirectory())

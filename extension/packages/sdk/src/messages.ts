@@ -3,6 +3,7 @@ import type { ComponentProgress, ErrorInfo, HostMethods, Job, JobOptions } from 
 
 export type Substitutions = Record<string, string | number>;
 export interface BackendSelection { backend?: string }
+export interface ModuleTranslations { language: string; messages: Record<string, string> }
 
 export interface ExtensionMethods {
   'host.hello': [undefined, HostMethods['hello'][1]];
@@ -23,7 +24,10 @@ export interface ExtensionMethods {
   'module.settings': [{ moduleId: string }, ModuleSettings];
   'module.probe': [BackendSelection & { moduleId: string; url: string }, HostMethods['probe'][1]];
   'module.download': [BackendSelection & { moduleId: string; url: string; format: string; options?: JobOptions }, Job];
+  'module.reveal': [{ moduleId: string; id: string }, HostMethods['job.reveal'][1]];
+  'module.openSettings': [{ moduleId: string }, undefined];
   'module.translate': [{ moduleId: string; key: string; params?: Substitutions }, string];
+  'module.translations': [{ moduleId: string }, ModuleTranslations];
   'module.error': [{ moduleId: string; message: string }, undefined];
 }
 export type ExtensionMethod = keyof ExtensionMethods;

@@ -1,0 +1,78 @@
+{
+  "id": "youtube",
+  "apiVersion": 0,
+  "nameKey": "name",
+  "hosts": [
+    "*://*.youtube.com/*"
+  ],
+  "contentScripts": [
+    {
+      "matches": [
+        "*://*.youtube.com/*"
+      ],
+      "js": [
+        "src/content.ts"
+      ],
+      "runAt": "document_idle"
+    }
+  ],
+  "backends": [
+    "yt-dlp"
+  ],
+  "settings": [
+    {
+      "key": "quality",
+      "type": "select",
+      "default": "1080",
+      "labelKey": "settings.quality",
+      "options": [
+        {
+          "value": "best",
+          "labelKey": "quality.best"
+        },
+        {
+          "value": "2160",
+          "labelKey": "quality.2160"
+        },
+        {
+          "value": "1440",
+          "labelKey": "quality.1440"
+        },
+        {
+          "value": "1080",
+          "labelKey": "quality.1080"
+        },
+        {
+          "value": "720",
+          "labelKey": "quality.720"
+        },
+        {
+          "value": "480",
+          "labelKey": "quality.480"
+        },
+        {
+          "value": "360",
+          "labelKey": "quality.360"
+        }
+      ]
+    },
+    {
+      "key": "preferMp4",
+      "type": "boolean",
+      "default": true,
+      "labelKey": "settings.preferMp4"
+    },
+    {
+      "key": "subtitleLang",
+      "type": "string",
+      "default": "",
+      "labelKey": "settings.subtitleLang"
+    },
+    {
+      "key": "embedSubtitles",
+      "type": "boolean",
+      "default": true,
+      "labelKey": "settings.embedSubtitles"
+    }
+  ]
+}

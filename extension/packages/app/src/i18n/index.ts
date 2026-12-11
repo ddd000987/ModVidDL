@@ -1,5 +1,5 @@
 import { LANGUAGE_KEY } from '@modviddl/sdk';
-import type { Substitutions } from '@modviddl/sdk';
+import type { ModuleTranslations, Substitutions } from '@modviddl/sdk';
 import { locales } from '../generated/registry';
 
 export { LANGUAGE_KEY };
@@ -56,6 +56,17 @@ export class I18n {
     return message.replace(/\{(\w+)\}/g, (placeholder, name: string) =>
       Object.hasOwn(substitutions, name) ? String(substitutions[name]) : placeholder,
     );
+  }
+
+  moduleTranslations(moduleId: string): ModuleTranslations {
+    const prefix = moduleId + '.';
+    const messages = { ...this.messages.en, ...this.messages[this.language] };
+    return {
+      language: this.language.replaceAll('_', '-'),
+      messages: Object.fromEntries(Object.entries(messages)
+        .filter(([key]) => key.startsWith(prefix))
+        .map(([key, message]) => [key.slice(prefix.length), message])),
+    };
   }
 
   applyI18n(root: ParentNode): void {

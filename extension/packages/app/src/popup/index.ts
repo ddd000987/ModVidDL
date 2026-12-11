@@ -20,14 +20,23 @@ function active(job: Job) {
 
 function renderJob(job: Job): HTMLElement {
   const row = element('li');
+  row.className = 'job';
   const title = element('strong', job.title || job.url);
   title.className = 'job-title';
-  row.append(title, element('p', i18n.t(`jobs.state.${job.state}`)));
+  title.title = job.title || job.url;
+  row.append(title);
   if (job.error) {
     const error = element('p', job.error.message);
     error.className = 'job-error';
     row.append(error);
   }
+
+  const state = element('span', i18n.t(`jobs.state.${job.state}`));
+  state.className = 'job-state';
+  state.dataset.state = job.state;
+  const meta = element('p');
+  meta.className = 'job-meta';
+  meta.append(state);
   if (job.state === 'running') {
     const bar = element('progress');
     bar.max = 100;
@@ -45,7 +54,7 @@ function renderJob(job: Job): HTMLElement {
       details.push(i18n.t('jobs.eta', { duration: duration.format(etaSec) }));
     }
     row.append(bar);
-    if (details.length) row.append(element('p', details.join(' · ')));
+    if (details.length) meta.append(' · ' + details.join(' · '));
   }
 
   const action = active(job) ? 'cancel' : job.state === 'done' ? 'reveal' : 'retry';
@@ -60,8 +69,12 @@ function renderJob(job: Job): HTMLElement {
         render();
       });
   });
+  control.className = action === 'retry' ? 'small primary' : 'small';
   control.disabled = busy.has(job.id);
-  row.append(control);
+  const footer = element('div');
+  footer.className = 'job-footer';
+  footer.append(meta, control);
+  row.append(footer);
   return row;
 }
 

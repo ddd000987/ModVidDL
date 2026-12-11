@@ -95,3 +95,48 @@ test('isolates synchronous listener installation and cleanup errors', () => {
     kind: 'module.error', data: { moduleId, message: 'Cannot remove listener' },
   });
 });
+
+test('reveals jobs, opens settings, and loads the module namespace', async () => {
+  const { api, sendMessage } = setup();
+  const strings = { language: 'zh-TW', messages: { download: '下載' } };
+  sendMessage.mockResolvedValueOnce({ ok: true, result: {} })
+    .mockResolvedValueOnce({ ok: true })
+    .mockResolvedValueOnce({ ok: true, result: strings });
+  await expect(api.reveal(job.id)).resolves.toEqual({});
+  await expect(api.openSettings()).resolves.toBeUndefined();
+  await expect(api.getTranslations()).resolves.toEqual(strings);
+  expect(sendMessage.mock.calls.map(([message]) => message)).toEqual([
+    { kind: 'module.reveal', data: { moduleId, id: job.id } },
+    { kind: 'module.openSettings', data: { moduleId } },
+    { kind: 'module.translations', data: { moduleId } },
+  ]);
+});
+
+test('passes error codes to the initiating call without sending the callback to Chrome', async () => {
+  const { api, sendMessage } = setup();
+  const onError = vi.fn();
+  const error = { code: 'component_missing', message: 'Install components first' };
+  sendMessage.mockResolvedValueOnce({ ok: false, error });
+  await expect(api.probe(url, { onError })).resolves.toBeUndefined();
+  expect(onError).toHaveBeenCalledExactlyOnceWith(error);
+  expect(sendMessage.mock.calls[0][0]).toEqual({ kind: 'module.probe', data: { moduleId, url, backend: undefined } });
+  expect(sendMessage.mock.calls[1][0]).toEqual({ kind: 'module.error', data: { moduleId, message: error.message } });
+});
+
+test('reports an explicit local disable and stops listening on unsubscribe', async () => {
+  const { api } = setup();
+  type Listener = (changes: Record<string, { newValue?: unknown }>, area: string) => void;
+  let listener: Listener = () => {};
+  const storage = {
+    addListener: vi.fn((callback: Listener) => { listener = callback; }),
+    removeListener: vi.fn(),
+  };
+  const disabled = vi.fn();
+  const unsubscribe = api.onDisabled(disabled, storage);
+  listener({ [`modules.${moduleId}.enabled`]: { newValue: false } }, 'sync');
+  listener({ [`modules.${moduleId}.enabled`]: { newValue: true } }, 'local');
+  listener({ [`modules.${moduleId}.enabled`]: { newValue: false } }, 'local');
+  await vi.waitFor(() => expect(disabled).toHaveBeenCalledOnce());
+  unsubscribe();
+  expect(storage.removeListener).toHaveBeenCalledExactlyOnceWith(listener);
+});

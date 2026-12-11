@@ -84,6 +84,14 @@ export class JobStore {
     return this.host.request('job.reveal', { id });
   }
 
+  async revealForModule(id: string, moduleId: string, tabId: number): Promise<Record<string, never>> {
+    const job = this.jobs.get(id) ?? (await this.refresh()).find(item => item.id === id);
+    if (!job || job.meta.moduleId !== moduleId || job.meta.tabId !== tabId) {
+      throw new HostClientError('not_found', 'Unknown job for this module and tab.');
+    }
+    return this.reveal(id);
+  }
+
   async clearFinished(): Promise<{ removed: string[] }> {
     const result = await this.host.request('job.remove');
     for (const id of result.removed) {

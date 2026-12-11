@@ -1,6 +1,6 @@
 # ModVidDL — Design
 
-Status: M0 and M1 implemented; M2 (YouTube module) next.
+Status: M0, M1 and M2 implemented and checked end to end in Chrome.
 
 ## 1. Overview
 

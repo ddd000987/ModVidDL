@@ -92,11 +92,24 @@ const routes: Routes = {
       moduleId, tabId: tab.id, pageTitle: [...(tab.title ?? '')].slice(0, 500).join(''),
     } });
   },
+  'module.reveal': ({ id, moduleId }, sender) => {
+    modules.definition(moduleId);
+    return jobs.revealForModule(id, moduleId, requiredTab(sender).id);
+  },
+  'module.openSettings': async ({ moduleId }) => {
+    modules.definition(moduleId);
+    await chrome.runtime.openOptionsPage();
+    return undefined;
+  },
   'module.translate': async ({ moduleId, key, params }) => {
     modules.definition(moduleId);
     const qualified = `${moduleId}.${key}`;
     const translation = (await loadI18n()).t(qualified, params);
     return translation === qualified ? key : translation;
+  },
+  'module.translations': async ({ moduleId }) => {
+    modules.definition(moduleId);
+    return (await loadI18n()).moduleTranslations(moduleId);
   },
   'module.error': ({ moduleId, message }) => {
     console.error('Module error', { moduleId, message });
@@ -106,6 +119,7 @@ const routes: Routes = {
 
 const contentRoutes = new Set<ExtensionMethod>([
   'module.settings', 'module.translate', 'module.probe', 'module.download', 'module.error',
+  'module.reveal', 'module.openSettings', 'module.translations',
 ]);
 chrome.runtime.onMessage.addListener((message: unknown, sender, respond: (reply: ExtensionReply<unknown>) => void) => {
   if (!isObject(message) || typeof message.kind !== 'string' || !Object.hasOwn(routes, message.kind)) return;

@@ -8,43 +8,57 @@
   </head>
   <body>
     <main class="settings">
-      <h1 data-i18n="options.title"></h1>
+      <header class="page-header">
+        <img class="logo" src="notification.png" alt="">
+        <h1 data-i18n="options.title"></h1>
+      </header>
       <section class="card" aria-labelledby="host-title">
-        <h2 id="host-title" data-i18n="host.title"></h2>
+        <div class="card-header">
+          <h2 id="host-title" data-i18n="host.title"></h2>
+          <button type="button" id="host-test" data-i18n="host.test" disabled></button>
+        </div>
         <p id="host-status" class="status" role="status"></p>
-        <button type="button" id="host-test" data-i18n="host.test" disabled></button>
       </section>
       <section class="card" aria-labelledby="modules-title">
-        <h2 id="modules-title" data-i18n="modules.title"></h2>
+        <div class="card-header">
+          <h2 id="modules-title" data-i18n="modules.title"></h2>
+        </div>
         <div id="modules"></div>
         <p id="modules-status" class="feedback" role="status"></p>
       </section>
       <section class="card" aria-labelledby="components-title">
-        <h2 id="components-title" data-i18n="components.title"></h2>
-        <ul id="components" class="entries"></ul>
-        <div class="field">
-          <button type="button" id="components-update" data-i18n="components.update" disabled></button>
-          <button type="button" id="components-prune" data-i18n="components.prune" disabled></button>
+        <div class="card-header">
+          <h2 id="components-title" data-i18n="components.title"></h2>
+          <div class="buttons">
+            <button type="button" id="components-update" data-i18n="components.update" disabled></button>
+            <button type="button" id="components-prune" data-i18n="components.prune" disabled></button>
+          </div>
         </div>
+        <ul id="components" class="entries"></ul>
         <p id="components-status" class="feedback" role="status"></p>
       </section>
       <section class="card" aria-labelledby="general-title">
-        <h2 id="general-title" data-i18n="general.title"></h2>
-        <form id="download-form" class="field">
+        <div class="card-header">
+          <h2 id="general-title" data-i18n="general.title"></h2>
+        </div>
+        <form id="download-form" class="row">
           <label for="download-dir" data-i18n="general.downloadDir"></label>
-          <input id="download-dir" type="text" disabled>
-          <button id="download-save" type="submit" data-i18n="general.save" disabled></button>
+          <div class="inline">
+            <input id="download-dir" type="text" spellcheck="false" disabled>
+            <button id="download-save" class="primary" type="submit" data-i18n="general.save" disabled></button>
+          </div>
         </form>
-        <div class="field">
+        <div class="row">
           <label for="max-concurrent" data-i18n="general.maxConcurrent"></label>
           <select id="max-concurrent" disabled></select>
         </div>
-        <div class="field">
+        <div class="row">
           <label for="language" data-i18n="language.label"></label>
           <select id="language"></select>
         </div>
-        <div class="field">
-          <label><input id="notifications" type="checkbox" disabled> <span data-i18n="general.notifications"></span></label>
+        <div class="row">
+          <label for="notifications" data-i18n="general.notifications"></label>
+          <input id="notifications" class="switch" type="checkbox" disabled>
         </div>
         <p id="general-status" class="feedback" role="status"></p>
         <p id="language-status" role="status" hidden></p>

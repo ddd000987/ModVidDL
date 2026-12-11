@@ -62,6 +62,7 @@ function renderComponents() {
     const item = statusById.get(id);
     const live = progress.get(id);
     const row = element('li');
+    row.className = 'component';
     row.append(element('strong', id));
     if (item?.installed) {
       row.append(element('p', i18n.t('components.installed', {
@@ -89,7 +90,7 @@ function renderComponents() {
 
 function renderModuleSetting(id: string, setting: Setting): HTMLElement {
   const label = element('label');
-  label.className = 'field';
+  label.className = 'row';
   label.append(element('span', i18n.t(`${id}.${setting.labelKey}`)));
   const current = moduleStates[id]?.settings[setting.key] ?? setting.default;
   let control: HTMLInputElement | HTMLSelectElement;
@@ -100,6 +101,7 @@ function renderModuleSetting(id: string, setting: Setting): HTMLElement {
   } else {
     const input = element('input');
     input.type = setting.type === 'boolean' ? 'checkbox' : 'text';
+    if (setting.type === 'boolean') input.className = 'switch';
     input.checked = current === true;
     control = input;
   }
@@ -133,6 +135,7 @@ function renderModules() {
     row.className = 'module';
     const toggle = element('input');
     toggle.type = 'checkbox';
+    toggle.className = 'switch';
     toggle.checked = moduleStates[id]?.enabled === true;
     toggle.disabled = !moduleStates[id] || changingModules.has(id);
     toggle.addEventListener('click', () => {
@@ -147,8 +150,15 @@ function renderModules() {
       void changeModule(id, enabling, grant);
     });
     const label = element('label');
-    label.append(toggle, ' ', element('strong', i18n.t(`${id}.${module.nameKey}`)));
-    row.append(label, ...module.settings.map(setting => renderModuleSetting(id, setting)));
+    label.className = 'module-header';
+    label.append(element('strong', i18n.t(`${id}.${module.nameKey}`)), toggle);
+    row.append(label);
+    if (module.settings.length) {
+      const settings = element('div');
+      settings.className = 'module-settings';
+      settings.append(...module.settings.map(setting => renderModuleSetting(id, setting)));
+      row.append(settings);
+    }
     return row;
   }));
 }

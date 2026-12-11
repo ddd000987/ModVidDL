@@ -7,12 +7,18 @@
     <script type="module" src="/src/popup/index.ts"></script>
   </head>
   <body class="popup">
+    <header class="popup-header">
+      <img class="logo" src="notification.png" alt="">
+      <h1 data-i18n="popup.title"></h1>
+      <a href="options.html" target="_blank" rel="noopener" data-i18n="popup.settings"></a>
+    </header>
     <main>
       <p id="jobs-empty" data-i18n="popup.empty" hidden></p>
       <p id="jobs-status" role="status"></p>
       <ul id="jobs" class="entries"></ul>
-      <button id="jobs-clear" type="button" data-i18n="popup.clear" hidden></button>
-      <a href="options.html" target="_blank" rel="noopener" data-i18n="popup.settings"></a>
+      <div class="popup-footer">
+        <button id="jobs-clear" class="small" type="button" data-i18n="popup.clear" hidden></button>
+      </div>
     </main>
   </body>
 </html>
