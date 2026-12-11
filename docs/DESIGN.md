@@ -1,6 +1,6 @@
 # ModVidDL — Design
 
-Status: M0, M1 and M2 implemented and checked end to end in Chrome. M3 (Threads) implemented; end-to-end check pending.
+Status: M0, M1 and M2 implemented and checked end to end in Chrome. M3 (Threads) and M4 (Instagram) implemented; end-to-end checks pending.
 
 ## 1. Overview
 
@@ -20,7 +20,7 @@ In scope:
 
 - Chromium browsers (Chrome, Edge), extension loaded unpacked in developer mode.
 - Windows for the host.
-- YouTube as the first platform module, Threads as the second.
+- YouTube as the first platform module, Threads as the second, Instagram as the third.
 - UI in English and Traditional Chinese, switchable, defaulting to the system language.
 
 Out of scope (for now):
@@ -117,6 +117,7 @@ extension/                  pnpm workspace root
     _template/
     youtube/                @modviddl/module-youtube; depends on sdk only
     threads/                @modviddl/module-threads; depends on sdk only
+    instagram/              @modviddl/module-instagram; depends on sdk only
       package.json
       module.json
       src/content.ts
@@ -240,6 +241,8 @@ Popup: job list (queued, running, done, failed) with cancel, retry, open folder.
 In-page (YouTube module): a Download button next to Share opens a panel with video qualities (with size estimates), audio-only (M4A, MP3) and a subtitles option.
 
 In-page (Threads module): a Download button at the end of each video post's action row. One click downloads every video in the post; the same button then shows progress (click to cancel), and when done opens the folder. No format panel: Threads serves one progressive MP4 per video.
+
+In-page (Instagram module): the same one-click button, placed after Share in each video post's action bar: the row of feed and post pages, or the column of the Reels viewer.
 
 ### 5.6 i18n
 
@@ -457,6 +460,12 @@ Done when: a 10-minute 1080p video and an audio-only MP3 download correctly from
 yt-dlp has no Threads extractor and a post page's HTML has no video data, so the module finds the video URL itself: from the data Threads embeds in the page (`video_versions`, all carousel items) or, for posts loaded later, from the `<video>` element. It passes the direct MP4 URL to yt-dlp with a `fileName` job option ("author - caption [post code]"), because yt-dlp would otherwise name the file after the URL hash. Posts are found by structure (`data-pressable-container`, the timestamp link, the action row), not by class names or localized labels. Videos inside quoted posts are skipped.
 
 Done when: a single-video post and a carousel post download from the feed and from a post page, logged in and logged out; cancel and open folder work from the button.
+
+### M4 — Instagram module
+
+Instagram embeds the same `video_versions` data as Threads in the page it first loads, so the module downloads those direct MP4 URLs with a `fileName` (all carousel videos). Posts loaded later by scrolling or client-side navigation are not in that data and play from `blob:` URLs; for them the module passes the post page (`https://www.instagram.com/p/<code>/`) to yt-dlp's Instagram extractor with `bv*+ba/b`, which works for public posts while Instagram allows logged-out access. The action bar is found by structure: the innermost element with at least three items that each hold one SVG button and no image or link (which rules out comments), inside the post's `article` (feed) or beside the media (post page, Reels viewer). In the Reels viewer's column the button goes after the last item with a count (share) and copies its spacing. The post code comes from the timestamp link; the post page and the Reels viewer have none, so the code comes from the page URL when the post is in the middle of the screen, read at click time because the viewer changes the URL as the user scrolls.
+
+Done when: a Reel and a carousel post download from a post page logged out, and a feed post (including one loaded by scrolling) and a reel in the Reels viewer download logged in; cancel and open folder work from the button.
 
 ### Later
 

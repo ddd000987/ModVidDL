@@ -1,0 +1,10 @@
+{
+  "name": "@modviddl/module-instagram",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": "./src/content.ts",
+  "dependencies": {
+    "@modviddl/sdk": "workspace:*"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "id": "instagram",
+  "apiVersion": 0,
+  "nameKey": "name",
+  "hosts": [
+    "*://*.instagram.com/*"
+  ],
+  "contentScripts": [
+    {
+      "matches": [
+        "*://*.instagram.com/*"
+      ],
+      "js": [
+        "src/content.ts"
+      ],
+      "runAt": "document_idle"
+    }
+  ],
+  "backends": [
+    "yt-dlp"
+  ],
+  "settings": []
+}

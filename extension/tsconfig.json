@@ -18,6 +18,9 @@
     },
     {
       "path": "./modules/threads"
+    },
+    {
+      "path": "./modules/instagram"
     }
   ]
 }

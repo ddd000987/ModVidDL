@@ -4,6 +4,6 @@
 
 Chromium 瀏覽器用的模組化影片下載插件。每個平台是一個模組，在設定中開啟才會運作；沒開的模組不需要權限，也不佔記憶體。實際下載由本機的小程式（host）呼叫 `yt-dlp` 完成。
 
-支援平台：YouTube（影片、Shorts）和 Threads（影片貼文）。
+支援平台：YouTube（影片、Shorts）、Threads（影片貼文）和 Instagram（影片貼文、Reels）。
 
-狀態：開發初期（已完成里程碑 M0–M3：host、核心、YouTube 和 Threads 模組）。設計見 [docs/DESIGN.md](docs/DESIGN.md)。
+狀態：開發初期（已完成里程碑 M0–M4：host、核心、YouTube、Threads 和 Instagram 模組）。設計見 [docs/DESIGN.md](docs/DESIGN.md)。
